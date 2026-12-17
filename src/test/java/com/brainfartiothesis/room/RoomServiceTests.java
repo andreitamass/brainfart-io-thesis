@@ -20,20 +20,20 @@ class RoomServiceTests {
     private RoomService roomService;
 
     @Test
-    void createRoomAlwaysSetsMaximumPlayersToEight() {
+    void createRoomAlwaysSetsMaximumPlayersToEight() { //Checks that room has max 8 players capacity
         Room createdRoom = createRoom("Test room");
 
         assertEquals(8, createdRoom.getMaxPlayers());
     }
 
-    @Test
+    @Test //Checks that new room starts with status WAITING
     void createRoomSetsInitialStatusToWaiting() {
         Room createdRoom = createRoom("Test room");
 
         assertEquals("WAITING", createdRoom.getStatus());
     }
 
-    @Test
+    @Test //Checks that room name is saved
     void createRoomSetsRoomName() {
         Room createdRoom = createRoom("Trivia room");
 
@@ -41,7 +41,7 @@ class RoomServiceTests {
     }
 
     @Test
-    void createRoomGeneratesSixCharacterCode() {
+    void createRoomGeneratesSixCharacterCode() { //Checks that room has 6 accepted characters
         Room createdRoom = createRoom("Test room");
         String roomCode = createdRoom.getRoomCode();
         String allowedCharacters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -51,7 +51,7 @@ class RoomServiceTests {
     }
 
     @Test
-    void createRoomGeneratesUniqueCodes() {
+    void createRoomGeneratesUniqueCodes() { //Creates two rooms and checks that they have different room codes
         Room firstRoom = createRoom("First room");
         Room secondRoom = createRoom("Second room");
 
@@ -59,14 +59,14 @@ class RoomServiceTests {
     }
 
     @Test
-    void createRoomTrimsRoomName() {
+    void createRoomTrimsRoomName() { //Removes "spaces" in room name
         Room createdRoom = createRoom("  Trimmed room  ");
 
         assertEquals("Trimmed room", createdRoom.getRoomName());
     }
 
     @Test
-    void findRoomByCodeReturnsRoom() {
+    void findRoomByCodeReturnsRoom() { //Room is found by room code
         Room createdRoom = createRoom("Find me");
 
         Optional<Room> result = roomService.findRoomByCode(createdRoom.getRoomCode());
@@ -76,14 +76,14 @@ class RoomServiceTests {
     }
 
     @Test
-    void findRoomByCodeReturnsEmptyWhenRoomDoesNotExist() {
+    void findRoomByCodeReturnsEmptyWhenRoomDoesNotExist() { //Checks that searching for a room that does not exist returns optional
         Optional<Room> result = roomService.findRoomByCode("MISSING");
 
         assertTrue(result.isEmpty());
     }
 
     @Test
-    void getAllRoomsReturnsAllSavedRooms() {
+    void getAllRoomsReturnsAllSavedRooms() { //Checks that all rooms created by test is saved in list
         Room firstRoom = createRoom("First room");
         Room secondRoom = createRoom("Second room");
 
