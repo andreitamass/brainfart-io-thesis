@@ -1,7 +1,10 @@
 package com.brainfartiothesis.player;
 
+import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 public class PlayerService {
@@ -12,4 +15,27 @@ public class PlayerService {
         this.playerRepository = playerRepository;
         this.roomRepository = roomRepository;
     }
+
+    //Method to join room
+    public Player joinRoom(PlayerRequest request) {
+
+        //Get room code from PlayerRequest, send it to RoomRepository and search it in database, result is saved in room
+        Optional<Room> room = roomRepository.findByRoomCode(request.getRoomCode());
+
+        if (room.isEmpty()) { //If no room is found, player is not made
+            throw new RuntimeException("Room not found");
+        }
+
+        Room foundRoom = room.get(); //Room object
+
+        Player player = new Player(); //Datatype Player, player variable, new Player-object
+
+        player.setNickname(request.getNickname()); //Gets nickname from request, and sets it on player-object
+
+        player.setRoom(foundRoom); //Connect player to room
+
+        return playerRepository.save(player); //Saves player object in database
+        //If player leaves room before inserting nickname, player will NOT be saved in database
+    }
+
 }
