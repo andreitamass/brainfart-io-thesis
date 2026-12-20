@@ -82,7 +82,7 @@ public class PlayerServiceTests {
         verify(playerRepository, never()).save(any(Player.class));
     }
 
-    private PlayerRequest createRequest(String nickname, String roomCode) {
+    private PlayerRequest createRequest(String nickname, String roomCode) { //Helper Method which creates player object, and fills nickname and room code
         PlayerRequest request = new PlayerRequest();
         request.setNickname(nickname);
         request.setRoomCode(roomCode);
