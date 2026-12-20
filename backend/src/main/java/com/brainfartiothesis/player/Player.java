@@ -14,7 +14,7 @@ public class Player {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false) //Nickname cannot be empty
+    @Column(nullable = false) //Nickname cannot be empty in column
     private String nickname;
 
     @ManyToOne //Room can have many players
