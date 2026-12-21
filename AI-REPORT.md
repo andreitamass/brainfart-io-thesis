@@ -28,3 +28,5 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `joinRoomSavesNicknameAndRoomAssociation()` | AI | Behåll. Kontrollerar att sparad spelare får rätt nickname och kopplas till rätt rum. |
 | `joinRoomThrowsWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att försök att gå med i ett rum som saknas ger ett fel. |
 | `joinRoomDoesNotSavePlayerWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att ingen spelare sparas när rummet inte hittas. |
+| `joinRoomAllowsEighthPlayer()` | AI | Behåll. Kontrollerar att spelare nummer åtta tillåts när sju spelare redan finns i rummet. |
+| `joinRoomRejectsNinthPlayerWhenRoomIsFull()` | AI | Behåll. Kontrollerar att spelare nummer nio får HTTP 409 och inte sparas när rummet redan har åtta spelare. |

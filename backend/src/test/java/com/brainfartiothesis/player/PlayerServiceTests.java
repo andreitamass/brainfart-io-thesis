@@ -4,11 +4,15 @@ import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,12 +38,14 @@ public class PlayerServiceTests {
     @Test
     void joinRoomReturnsSavedPlayerWhenRoomExists() { //Tests that room is found and player is saved
         Room room = new Room();
+        room.setMaxPlayers(8);
         PlayerRequest request = createRequest("Alex", "ABC123");
         Player savedPlayer = new Player();
         savedPlayer.setNickname("Alex");
         savedPlayer.setRoom(room);
 
         when(roomRepository.findByRoomCode("ABC123")).thenReturn(Optional.of(room));
+        when(playerRepository.findByRoom_RoomCode("ABC123")).thenReturn(List.of());
         when(playerRepository.save(any(Player.class))).thenReturn(savedPlayer);
 
         Player result = playerService.joinRoom(request);
@@ -51,8 +57,10 @@ public class PlayerServiceTests {
     @Test
     void joinRoomSavesNicknameAndRoomAssociation() { //Tests that player which is saved has right nickname and is connected to right room
         Room room = new Room();
+        room.setMaxPlayers(8);
         PlayerRequest request = createRequest("Sam", "ROOM12");
         when(roomRepository.findByRoomCode("ROOM12")).thenReturn(Optional.of(room));
+        when(playerRepository.findByRoom_RoomCode("ROOM12")).thenReturn(List.of());
 
         playerService.joinRoom(request);
 
@@ -80,6 +88,46 @@ public class PlayerServiceTests {
         assertThrows(RuntimeException.class, () -> playerService.joinRoom(request));
 
         verify(playerRepository, never()).save(any(Player.class));
+    }
+
+    @Test
+    void joinRoomAllowsEighthPlayer() { //Tests that room has 8 slots, 7 players join and there is one more free slot
+        Room room = new Room();
+        room.setMaxPlayers(8);
+        PlayerRequest request = createRequest("Taylor", "ABC123");
+
+        when(roomRepository.findByRoomCode("ABC123")).thenReturn(Optional.of(room));
+        when(playerRepository.findByRoom_RoomCode("ABC123")).thenReturn(createExistingPlayers(7));
+
+        playerService.joinRoom(request);
+
+        verify(playerRepository).save(any(Player.class));
+    }
+
+    @Test
+    void joinRoomRejectsNinthPlayerWhenRoomIsFull() { //Tests that there is 8 players and a CONFLICT 409 is thrown when a 9 joins
+        Room room = new Room();
+        room.setMaxPlayers(8);
+        PlayerRequest request = createRequest("Taylor", "ABC123");
+
+        when(roomRepository.findByRoomCode("ABC123")).thenReturn(Optional.of(room));
+        when(playerRepository.findByRoom_RoomCode("ABC123")).thenReturn(createExistingPlayers(8));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> playerService.joinRoom(request)
+        );
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+        verify(playerRepository, never()).save(any(Player.class));
+    }
+
+    private List<Player> createExistingPlayers(int count) { //Helper method, creates a list with players
+        List<Player> players = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            players.add(new Player());
+        }
+        return players;
     }
 
     private PlayerRequest createRequest(String nickname, String roomCode) { //Helper Method which creates player object, and fills nickname and room code
