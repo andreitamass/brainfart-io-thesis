@@ -2,7 +2,9 @@ package com.brainfartiothesis.player;
 
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +29,17 @@ public class PlayerService {
             throw new RuntimeException("Room not found");
         }
 
-        Room foundRoom = room.get(); //Room object
+        Room foundRoom = room.get(); //get Room object from database
+
+        //Capacity control
+        List<Player> players = playerRepository.findByRoom_RoomCode(request.getRoomCode()); //Gets players to a room
+
+        int playerCount = players.size(); //Counts players
+
+        if (playerCount >= foundRoom.getMaxPlayers()) { //Controls if room is full
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Room is full!"); //Throws conflict 409 exception
+        }
+
 
         Player player = new Player(); //Datatype Player, player variable, new Player-object
 
