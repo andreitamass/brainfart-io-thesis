@@ -4,6 +4,7 @@ import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -37,5 +38,10 @@ public class PlayerService {
         return playerRepository.save(player); //Saves player object in database
         //If player leaves room before inserting nickname, player will NOT be saved in database
     }
+
+    public List<Player> getPlayersByRoomCode(String roomCode) { //Method that returns all players connected to one room
+        return playerRepository.findByRoom_RoomCode(roomCode);
+    }
+
 
 }
