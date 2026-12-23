@@ -26,7 +26,7 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `getRoomByCodeReturns404WhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att API:et returnerar HTTP 404 när rumskoden saknas. |
 | `joinRoomReturnsSavedPlayerWhenRoomExists()` | AI | Behåll. Kontrollerar att spelaren sparas och returneras när rummet finns. |
 | `joinRoomSavesNicknameAndRoomAssociation()` | AI | Behåll. Kontrollerar att sparad spelare får rätt nickname och kopplas till rätt rum. |
-| `joinRoomThrowsWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att försök att gå med i ett rum som saknas ger ett fel. |
+| `joinRoomThrowsWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att försök att gå med i ett rum som saknas ger HTTP 404 NOT_FOUND. |
 | `joinRoomDoesNotSavePlayerWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att ingen spelare sparas när rummet inte hittas. |
 | `joinRoomAllowsEighthPlayer()` | AI | Behåll. Kontrollerar att spelare nummer åtta tillåts när sju spelare redan finns i rummet. |
 | `joinRoomRejectsNinthPlayerWhenRoomIsFull()` | AI | Behåll. Kontrollerar att spelare nummer nio får HTTP 409 och inte sparas när rummet redan har åtta spelare. |

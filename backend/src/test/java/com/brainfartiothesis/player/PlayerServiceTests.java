@@ -73,11 +73,16 @@ public class PlayerServiceTests {
     }
 
     @Test
-    void joinRoomThrowsWhenRoomDoesNotExist() { //Tests when inserting null in room code that exepection is throwed
+    void joinRoomThrowsWhenRoomDoesNotExist() { //Simulates that when user search for room NOPE12 there is no room found and 404 exception is thrown
         when(roomRepository.findByRoomCode("NOPE12")).thenReturn(Optional.empty());
         PlayerRequest request = createRequest("Alex", "NOPE12");
 
-        assertThrows(RuntimeException.class, () -> playerService.joinRoom(request));
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> playerService.joinRoom(request)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
     }
 
     @Test
