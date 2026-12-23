@@ -20,6 +20,18 @@ When a room exists, the service retrieves the players already associated with th
 
 To retrieve players, the service delegates to `findByRoom_RoomCode`; the controller returns the resulting list. The lookup does not first check whether a room with that code exists.
 
+### Database and Docker
+
+The backend uses PostgreSQL 17 in a Docker container managed by Docker Compose. The connection settings are:
+
+- **Host:** `localhost`
+- **Port:** `5433` (mapped to PostgreSQL's container port `5432`)
+- **Database:** `brainfart`
+- **Username:** `postgres`
+- **JDBC URL:** `jdbc:postgresql://localhost:5433/brainfart`
+
+The password is read from the `DB_PASSWORD` environment variable. Start the database from the directory containing `docker-compose.yml` with `docker compose up -d`; stop it with `docker compose down`. Compose mounts the named volume `postgres_data` at PostgreSQL's data directory. The volume keeps database data when the container is stopped and started again. `docker compose down` removes the container and network but does not remove this named volume.
+
 ## 4. API Endpoints
 
 | Method | Path | Purpose | Response |
@@ -31,12 +43,12 @@ To retrieve players, the service delegates to `findByRoom_RoomCode`; the control
 
 `PlayerServiceTests` uses JUnit 5 and Mockito mocks for `PlayerRepository` and `RoomRepository`. Its six tests check that a player can join an existing room, that the saved nickname and room association are correct, that a missing room gives `404` and is not saved, that player number eight is allowed, and that player number nine is rejected with `409` when the room capacity is eight.
 
-These are service unit tests using mocked repositories; they do not exercise the HTTP endpoints or use the H2 database. No `PlayerControllerTests` class is present in the inspected test sources.
+These are service unit tests using mocked repositories; they do not exercise the HTTP endpoints or connect to PostgreSQL. No `PlayerControllerTests` class is present in the inspected test sources.
 
 ## 6. Limitations
 
 - The capacity check reads the current player count before saving. Concurrent join requests can both observe an available seat and pass the check; the implementation does not make the count-and-save operation atomic.
 - The GET endpoint does not distinguish an unknown room code from a room with no players; both can return an empty list with `200 OK`.
 - There is no player controller test class in the current test sources, so HTTP status and JSON behavior for these endpoints are not directly tested.
-- The application is currently configured with an in-memory H2 database. Player data is not durable across application restarts; PostgreSQL is not configured in the inspected application properties.
+- PostgreSQL is configured for local development and must be running in Docker for the application to connect. The database password must be available through `DB_PASSWORD`.
 - The controller returns `Player` entities directly; no separate response DTO is implemented.

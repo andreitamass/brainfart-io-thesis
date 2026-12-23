@@ -10,14 +10,16 @@ The local development configuration uses:
 
 - **Database:** `brainfart`
 - **Database management system:** PostgreSQL
-- **PostgreSQL version:** 17.1
+- **PostgreSQL version:** 17
 - **Schema:** `public`
-- **Port:** `5432`
+- **Host:** `localhost`
+- **Port:** `5433` (mapped to PostgreSQL's container port `5432`)
+- **Username:** `postgres`
 
 The connection is configured in `backend/src/main/resources/application.properties`:
 
 ```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/brainfart
+spring.datasource.url=jdbc:postgresql://localhost:5433/brainfart
 spring.datasource.username=postgres
 spring.datasource.password=${DB_PASSWORD}
 spring.datasource.driver-class-name=org.postgresql.Driver
@@ -25,6 +27,10 @@ spring.jpa.hibernate.ddl-auto=update
 ```
 
 `DB_PASSWORD` is supplied as an environment variable in the IntelliJ Run Configuration instead of being stored in the properties file.
+
+Docker Compose starts and stops the database container. From the directory containing `docker-compose.yml`, run `docker compose up -d` to start it and `docker compose down` to stop it. Compose maps host port `5433` to container port `5432`.
+
+The named volume `postgres_data` is mounted at `/var/lib/postgresql/data` inside the container. PostgreSQL data remains in this volume when the container is stopped and started again. `docker compose down` removes the container and network but does not remove this named volume.
 
 ## 3. Database Tables
 

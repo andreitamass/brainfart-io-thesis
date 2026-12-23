@@ -20,6 +20,18 @@ The service generates a six-character code by choosing one character at a time w
 
 For retrieval, the service delegates listing to `findAll()` and lookup by code to `findByRoomCode()`. The latter returns an `Optional`, allowing the controller to distinguish a found room from a missing one.
 
+### Database and Docker
+
+The backend uses PostgreSQL 17 in a Docker container started and stopped with Docker Compose. The connection settings are:
+
+- **Host:** `localhost`
+- **Port:** `5433` (mapped to PostgreSQL's container port `5432`)
+- **Database:** `brainfart`
+- **Username:** `postgres`
+- **JDBC URL:** `jdbc:postgresql://localhost:5433/brainfart`
+
+The password is read from the `DB_PASSWORD` environment variable. Start the database from the directory containing `docker-compose.yml` with `docker compose up -d`; stop it with `docker compose down`. Compose mounts the named volume `postgres_data` at PostgreSQL's data directory. The volume keeps database data when the container is stopped and started again. `docker compose down` removes the container and network but does not remove this named volume.
+
 ## 4. API Endpoints
 
 | Method | Path | Purpose | Response |
@@ -30,11 +42,11 @@ For retrieval, the service delegates listing to `findAll()` and lookup by code t
 
 ## 5. Testing
 
-The Room tests use the configured H2 database. The service tests run through Spring and verify room defaults, name trimming, code format and distinct codes, room lookup, and listing saved rooms. The controller tests use MockMvc to verify room creation responses, request validation, listing, and the not-found response.
+The Room tests use the database configured for the Spring application, currently PostgreSQL. The database must be available for these Spring integration tests. The service tests verify room defaults, name trimming, code format and distinct codes, room lookup, and listing saved rooms. The controller tests use MockMvc to verify room creation responses, request validation, listing, and the not-found response.
 
 ## 6. Limitations
 
-- The current application configuration uses an in-memory H2 database (`jdbc:h2:mem:brainfart`), so room data is not durable across application restarts. A PostgreSQL driver is present, but PostgreSQL is not configured in the inspected application properties.
+- PostgreSQL is configured for local development and must be running in Docker for the Spring integration tests and application to connect. The database password must be available through `DB_PASSWORD`.
 - Code uniqueness is checked before saving and is also protected by a database unique constraint. If two concurrent requests happen to generate the same available code, the database prevents a duplicate, but the service does not retry after a save-time uniqueness conflict.
 - The API currently supports only room creation and retrieval. It has no room update or deletion endpoint.
 - The controller returns the `Room` entity directly; no separate response DTO is implemented.
