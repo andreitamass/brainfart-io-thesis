@@ -26,12 +26,13 @@ public class PlayerService {
         Optional<Room> room = roomRepository.findByRoomCode(request.getRoomCode());
 
         if (room.isEmpty()) { //If no room is found, player is not made
-            throw new RuntimeException("Room not found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found");//Throws conflict 404 exception
         }
 
         Room foundRoom = room.get(); //get Room object from database
 
         //Capacity control
+        //Risk for race condition
         List<Player> players = playerRepository.findByRoom_RoomCode(request.getRoomCode()); //Gets players to a room
 
         int playerCount = players.size(); //Counts players
