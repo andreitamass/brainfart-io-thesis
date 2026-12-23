@@ -46,7 +46,7 @@ public class PlayerService {
 
         player.setNickname(request.getNickname()); //Gets nickname from request, and sets it on player-object
 
-        player.setRoom(foundRoom); //Connect player to room
+        player.setRoom(foundRoom); //Connect player-object to room-object
 
         return playerRepository.save(player); //Saves player object in database
         //If player leaves room before inserting nickname, player will NOT be saved in database
