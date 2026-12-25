@@ -1,6 +1,5 @@
 package com.brainfartiothesis.player;
 
-import com.brainfartiothesis.room.RoomService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,11 +12,9 @@ import java.util.List;
 public class PlayerController {
 
     private final PlayerService playerService;
-    private final RoomService roomService;
 
-    public PlayerController(PlayerService playerService, RoomService roomService) {
+    public PlayerController(PlayerService playerService) {
         this.playerService = playerService;
-        this.roomService = roomService;
     }
 
     @PostMapping("/join")

@@ -19,10 +19,10 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `createRoomTrimsRoomName()` | AI | Behåll. Kontrollerar att inledande och avslutande blanksteg tas bort från rumsnamnet. |
 | `findRoomByCodeReturnsRoom()` | AI | Behåll. Kontrollerar att ett rum hittas med sin rumskod. |
 | `findRoomByCodeReturnsEmptyWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att sökning efter en okänd rumskod ger ett tomt `Optional`. |
-| `getAllRoomsReturnsAllSavedRooms()` | AI | Behåll. Kontrollerar att alla rum som testet sparat returneras. |
+| `getAllRoomsReturnsAllSavedRooms()` | AI | Failade: Förväntade sig 2 rum, men hittade 3 rum. |
 | `createRoomReturns201Created()` | AI | Behåll. Kontrollerar att API:et skapar ett rum med HTTP 201 och returnerar namn, maxantal och rumskod. |
 | `createRoomReturns400WhenRoomNameIsBlank()` | AI | Behåll. Kontrollerar att API:ets validering avvisar ett tomt rumsnamn med HTTP 400. |
-| `getAllRoomsReturns200OK()` | AI | Behåll. Kontrollerar att API:et returnerar HTTP 200 och en JSON-lista med ett skapat rum. |
+| `getAllRoomsReturns200OK()` | AI | Failade: Förväntade sig att det första rummet skulle heta `Test Room`, men fick `Test Room 2 with Postgres`. |
 | `getRoomByCodeReturns404WhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att API:et returnerar HTTP 404 när rumskoden saknas. |
 | `joinRoomReturnsSavedPlayerWhenRoomExists()` | AI | Behåll. Kontrollerar att spelaren sparas och returneras när rummet finns. |
 | `joinRoomSavesNicknameAndRoomAssociation()` | AI | Behåll. Kontrollerar att sparad spelare får rätt nickname och kopplas till rätt rum. |
@@ -30,3 +30,8 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `joinRoomDoesNotSavePlayerWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att ingen spelare sparas när rummet inte hittas. |
 | `joinRoomAllowsEighthPlayer()` | AI | Behåll. Kontrollerar att spelare nummer åtta tillåts när sju spelare redan finns i rummet. |
 | `joinRoomRejectsNinthPlayerWhenRoomIsFull()` | AI | Behåll. Kontrollerar att spelare nummer nio får HTTP 409 och inte sparas när rummet redan har åtta spelare. |
+| `joinRoomReturns201Created()` | AI | Behåll. Kontrollerar att HTTP-anropet låter spelaren gå med och returnerar HTTP 201 med spelarens nickname och rum. |
+| `joinRoomReturns400WhenNicknameIsBlank()` | AI | Behåll. Kontrollerar att ett blankt nickname avvisas med HTTP 400. |
+| `joinRoomReturns404WhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att anslutning till ett rum som saknas avvisas med HTTP 404. |
+| `joinRoomReturns409WhenRoomIsFull()` | AI | Behåll. Kontrollerar att anslutning till ett fullt rum avvisas med HTTP 409. |
+| `getPlayersByRoomCodeReturnsPlayers()` | AI | Behåll. Kontrollerar att GET-endpointen returnerar HTTP 200 och rätt spelare för rumskoden. |
