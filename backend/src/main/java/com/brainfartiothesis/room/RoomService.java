@@ -20,7 +20,7 @@ public class RoomService {
     private final RoomRepository roomRepository; //Searches after room and saves it
     private final SecureRandom secureRandom = new SecureRandom(); //Uses random characters for room code
 
-    //Dependency injection
+    //Dependency injection (Constructor injection)
     public RoomService(RoomRepository roomRepository) { //Constructor, when RoomService is created, Spring sends RoomRepository object
         this.roomRepository = roomRepository;
     }
