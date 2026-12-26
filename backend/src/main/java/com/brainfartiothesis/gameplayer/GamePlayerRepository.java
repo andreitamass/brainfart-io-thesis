@@ -6,6 +6,6 @@ import java.util.List;
 
 public interface GamePlayerRepository extends JpaRepository<GamePlayer, Long> {
 
-    List<GamePlayer> findByGame_Id(Long gameId);
+    List<GamePlayer> findByGame_Id(Long gameId); //Gets all players in a specific game using the game ID.
 
 }
