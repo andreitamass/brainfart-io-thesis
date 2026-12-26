@@ -4,6 +4,7 @@ import com.brainfartiothesis.room.Room;
 import jakarta.persistence.*;
 
 //Model for game
+//Represents a specific match
 
 @Entity //Class is a entity to be saved in database
 @Table(name = "games")
