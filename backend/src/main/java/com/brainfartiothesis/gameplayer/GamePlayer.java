@@ -23,8 +23,8 @@ public class GamePlayer {
     private String status = "ACTIVE"; //Status for match, to always start as ACTIVE when match/new match starts
 
     @ManyToOne //Many "GamePlayers" can be related to one Player because player can participate in multiple matches
-    @JoinColumn(name = "game_id", nullable = false) //Specifies foreign key column
-    private Game game;
+    @JoinColumn(name = "game_id", nullable = false) //Specifies foreign key column, game_id has id for match
+    private Game game; //Every GamePlayer is connected to a Game object
 
     @ManyToOne //Many Players can be related to many GamePlayers, due to players being able to play many matches
     @JoinColumn(name = "player_id", nullable = false)
