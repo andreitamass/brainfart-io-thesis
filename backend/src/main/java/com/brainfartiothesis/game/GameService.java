@@ -1,10 +1,14 @@
 package com.brainfartiothesis.game;
 
+import com.brainfartiothesis.gameplayer.GamePlayer;
 import com.brainfartiothesis.gameplayer.GamePlayerRepository;
+import com.brainfartiothesis.player.Player;
 import com.brainfartiothesis.player.PlayerRepository;
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service //Service
 public class GameService {
@@ -36,6 +40,21 @@ public class GameService {
         game.setStatus("ACTIVE"); //sets status of game to Active
 
         gameRepository.save(game); //Saves match in database
+
+        //Saves game before gamePlayer because gamePlayer needs match ID which is saved in database
+
+        List<Player> players = playerRepository.findByRoom(room); //Gets all players that are linked to specific room
+
+        for  (Player player : players) { //Loops thru player class, for each player in "player" and "players" which is list of all players
+
+            GamePlayer gamePlayer = new GamePlayer(); //creates new gamePlayer object for each player
+
+            gamePlayer.setGame(game); //Connects participation to new game
+            gamePlayer.setPlayer(player); //Connects participation to current player in loop
+
+            gamePlayerRepository.save(gamePlayer); //saves every gamePlayer in database
+
+        }
 
     }
 
