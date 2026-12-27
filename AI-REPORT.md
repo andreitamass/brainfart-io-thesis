@@ -35,3 +35,7 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `joinRoomReturns404WhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att anslutning till ett rum som saknas avvisas med HTTP 404. |
 | `joinRoomReturns409WhenRoomIsFull()` | AI | Behåll. Kontrollerar att anslutning till ett fullt rum avvisas med HTTP 409. |
 | `getPlayersByRoomCodeReturnsPlayers()` | AI | Behåll. Kontrollerar att GET-endpointen returnerar HTTP 200 och rätt spelare för rumskoden. |
+| `startGameSavesGameWithRoomAndInitialValues()` | AI | Behåll. Kontrollerar att ett Game sparas med rätt Room och startvärden. |
+| `startGameThrowsWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att spelstart avvisas när rumskoden inte finns. |
+| `startGameCreatesAndSavesActiveGamePlayersForEveryRoomPlayer()` | AI | Behåll. Kontrollerar att varje spelare får en GamePlayer kopplad till rätt Game och Player, med startpoäng 0 och status `ACTIVE`. |
+| `startGameSavesGameWithoutGamePlayersWhenRoomHasNoPlayers()` | AI | Behåll. Kontrollerar att ett tomt rum ändå får ett sparat Game men inga GamePlayer-poster. |
