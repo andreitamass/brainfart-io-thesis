@@ -39,3 +39,6 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `startGameThrowsWhenRoomDoesNotExist()` | AI | Behåll. Kontrollerar att spelstart avvisas när rumskoden inte finns. |
 | `startGameCreatesAndSavesActiveGamePlayersForEveryRoomPlayer()` | AI | Behåll. Kontrollerar att varje spelare får en GamePlayer kopplad till rätt Game och Player, med startpoäng 0 och status `ACTIVE`. |
 | `startGameSavesGameWithoutGamePlayersWhenRoomHasNoPlayers()` | AI | Behåll. Kontrollerar att ett tomt rum ändå får ett sparat Game men inga GamePlayer-poster. |
+| `startGameReturns201CreatedAndPassesRoomCodeToService()` | AI | Behåll. Kontrollerar att spelstart-endpointen returnerar HTTP 201 och skickar rätt rumskod till tjänsten. |
+| `getGameReturnsGameDetailsAndPassesGameIdToService()` | AI | Behåll. Kontrollerar att endpointen returnerar HTTP 200 med rätt spelinformation och skickar rätt spel-ID till tjänsten. |
+| `getGameResultsReturnsParticipationAndScoreAndPassesGameIdToService()` | AI | Behåll. Kontrollerar att resultat-endpointen returnerar HTTP 200 med spelarens deltagande och poäng samt skickar rätt spel-ID till tjänsten. |
