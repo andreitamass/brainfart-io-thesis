@@ -65,7 +65,13 @@ public class GameService {
 
         return game; //Return match to method
 
+    }
 
+    public List<GamePlayer> getGameScore (Long gameId) { //Gets match id, and then score for that match
+
+        List<GamePlayer> gamePlayers = gamePlayerRepository.findByGame_Id(gameId); //gets all gameplayer posters for respective match
+
+        return gamePlayers; //returns result
     }
 
 
