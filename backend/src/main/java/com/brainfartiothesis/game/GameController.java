@@ -20,5 +20,11 @@ public class GameController {
         return ResponseEntity.status(HttpStatus.CREATED).build(); //HTTP 201 OK
     }
 
+    @GetMapping("/{gameId}") //GET-endpoint
+    public ResponseEntity<Game> getGame(@PathVariable Long gameId) { //Gets match ID from URL
+        Game game = gameService.getGame(gameId); //Gets match from database with gameService, Game game saves match in variable
+        return ResponseEntity.ok(game); //returns match with HTTP 200 OK
+    }
+
 
 }

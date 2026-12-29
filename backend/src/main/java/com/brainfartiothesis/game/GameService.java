@@ -58,6 +58,16 @@ public class GameService {
 
     }
 
+    public Game getGame(Long gameId) { //Method gets match-id and returns game object
+
+        Game game =  gameRepository.findById(gameId) //Searches for game in database
+                .orElseThrow(() -> new RuntimeException("Game not found")); //if game is not found, throw exception
+
+        return game; //Return match to method
+
+
+    }
+
 
 
 
