@@ -46,3 +46,6 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `getQuestionByIdReturnsQuestionWhenItExists()` | AI | Behåll. Kontrollerar att frågan med rätt ID returneras från repositoryt. |
 | `getQuestionByIdThrowsWhenQuestionDoesNotExist()` | AI | Behåll. Kontrollerar att ett `RuntimeException` kastas när frågan inte finns. |
 | `createQuestionSavesAndReturnsQuestion()` | AI | Behåll. Kontrollerar att frågan skickas till repositoryt för att sparas och att det sparade objektet returneras. |
+| `getAnswersByQuestionIdReturnsAnswersForQuestion()` | AI | Behåll. Kontrollerar att rätt lista med svar returneras och att repositoryt anropas med rätt questionId. |
+| `createAnswerSavesAnswerWithTextAndQuestionWhenQuestionExists()` | AI | Behåll. Kontrollerar att ett svar skapas med rätt text och frågerelation, sparas och returneras. |
+| `createAnswerThrowsAndDoesNotSaveWhenQuestionDoesNotExist()` | AI | Behåll. Kontrollerar att ett `RuntimeException` kastas när frågan saknas och att svaret inte sparas. |
