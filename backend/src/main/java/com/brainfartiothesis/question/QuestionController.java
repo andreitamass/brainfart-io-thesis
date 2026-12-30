@@ -1,5 +1,6 @@
 package com.brainfartiothesis.question;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +28,7 @@ public class QuestionController {
     }
 
     @PostMapping //POST END-point
-    public ResponseEntity<Question> createQuestion(@RequestBody Question question) { //Req converts JSON to Question-object
+    public ResponseEntity<Question> createQuestion(@Valid @RequestBody Question question) { //Req converts JSON to Question-object
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(questionService.createQuestion(question)); //object is sent to service, service calls repository which saves question in database
     }

@@ -1,6 +1,7 @@
 package com.brainfartiothesis.question;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "questions")
@@ -10,9 +11,11 @@ public class Question {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank
     @Column(nullable = false)
     private String questionText;
 
+    @NotBlank
     @Column(nullable = false)
     private String category;
 
