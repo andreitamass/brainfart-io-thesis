@@ -51,3 +51,6 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `createAnswerThrowsAndDoesNotSaveWhenQuestionDoesNotExist()` | AI | Behåll. Kontrollerar att ett `RuntimeException` kastas när frågan saknas och att svaret inte sparas. |
 | `createQuestionReturns400WhenQuestionTextIsBlank()` | AI | Behåll. Kontrollerar att tom frågetext ger HTTP 400 och att tjänsten inte anropas. |
 | `createQuestionReturns400WhenCategoryIsBlank()` | AI | Behåll. Kontrollerar att tom kategori ger HTTP 400 och att tjänsten inte anropas. |
+| `getAnswersByQuestionIdReturns200AndAnswerList()` | AI | Behåll. Kontrollerar att endpointen returnerar HTTP 200 med en JSON-array av svar och skickar rätt questionId till tjänsten. |
+| `createAnswerReturns201AndCreatedAnswer()` | AI | Behåll. Kontrollerar att endpointen returnerar HTTP 201 med skapat svar och skickar rätt AnswerRequest och questionId till tjänsten. |
+| `createAnswerReturns400WhenAnswerTextIsBlank()` | AI | Behåll. Kontrollerar att tom answerText ger HTTP 400 och att tjänsten inte anropas. |
