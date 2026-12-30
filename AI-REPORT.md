@@ -42,3 +42,7 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `startGameReturns201CreatedAndPassesRoomCodeToService()` | AI | Behåll. Kontrollerar att spelstart-endpointen returnerar HTTP 201 och skickar rätt rumskod till tjänsten. |
 | `getGameReturnsGameDetailsAndPassesGameIdToService()` | AI | Behåll. Kontrollerar att endpointen returnerar HTTP 200 med rätt spelinformation och skickar rätt spel-ID till tjänsten. |
 | `getGameResultsReturnsParticipationAndScoreAndPassesGameIdToService()` | AI | Behåll. Kontrollerar att resultat-endpointen returnerar HTTP 200 med spelarens deltagande och poäng samt skickar rätt spel-ID till tjänsten. |
+| `getAllQuestionsReturnsAllQuestionsFromRepository()` | AI | Behåll. Kontrollerar att alla frågor från repositoryt returneras och att `findAll()` anropas. |
+| `getQuestionByIdReturnsQuestionWhenItExists()` | AI | Behåll. Kontrollerar att frågan med rätt ID returneras från repositoryt. |
+| `getQuestionByIdThrowsWhenQuestionDoesNotExist()` | AI | Behåll. Kontrollerar att ett `RuntimeException` kastas när frågan inte finns. |
+| `createQuestionSavesAndReturnsQuestion()` | AI | Behåll. Kontrollerar att frågan skickas till repositoryt för att sparas och att det sparade objektet returneras. |
