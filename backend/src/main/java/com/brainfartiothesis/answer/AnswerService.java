@@ -21,14 +21,14 @@ public class AnswerService {
         return answerRepository.findByQuestion_Id(questionId); //calls repository method and searches for all answers for id question
     }
 
-    public Answer createAnswer(AnswerRequest answerRequest) {//creates a answer
-        Question question = questionRepository.findById(answerRequest.getQuestionId())
-                .orElseThrow(() -> new RuntimeException("Question not found"));
+    public Answer createAnswer(AnswerRequest answerRequest, Long questionId) {//method gets to variables, the one that contains the answer, and the one which tells us what questions it is
+        Question question = questionRepository.findById(questionId)
+                .orElseThrow(() -> new RuntimeException("Question not found")); //Gets questions
 
-        Answer answer = new Answer();
+        Answer answer = new Answer(); //Creates an empty answer object
 
-        answer.setQuestion(question);
-        answer.setAnswerText(answerRequest.getAnswerText());
+        answer.setQuestion(question); //connects answer to right question
+        answer.setAnswerText(answerRequest.getAnswerText()); //sets answer text
 
         return answerRepository.save(answer); //saves it in database
 

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/answers")
+@RequestMapping("/api")
 public class AnswerController {
 
     private final AnswerService answerService;
@@ -17,15 +17,15 @@ public class AnswerController {
         this.answerService = answerService;
     }
 
-    @GetMapping("/question/{questionId}") //GET endpoint
+    @GetMapping("/answers/question/{questionId}") //GET endpoint
     public ResponseEntity<List<Answer>> getAnswerByQuestionId(@PathVariable Long questionId) { //{questionsId} gets value and puts it with PathVariable in questionId
         return ResponseEntity.ok(answerService.getAnswersByQuestionId(questionId)); //answerService gets answer for respective question
     }
 
-    @PostMapping //Post endpoint
-    public ResponseEntity<Answer> createAnswer(@Valid @RequestBody AnswerRequest answerRequest) { //Converts JSON to Answer object, valid validates
+    @PostMapping("/questions/{questionId}/answers") //Post endpoint, to add a answer to a specific question
+    public ResponseEntity<Answer> createAnswer(@Valid @RequestBody AnswerRequest answerRequest, @PathVariable Long questionId) { //Converts JSON to Answer object, valid validates
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(answerService.createAnswer(answerRequest)); //Sends answer to service, which calls repository and saves it in database
+                .body(answerService.createAnswer(answerRequest, questionId)); //Sends answer to service, which calls repository and saves it in database
     }
 
 
