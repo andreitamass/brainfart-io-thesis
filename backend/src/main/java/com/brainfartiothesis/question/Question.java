@@ -20,7 +20,7 @@ public class Question {
     private String category;
 
     @Column(nullable = false)
-    private boolean active;
+    private boolean active = true;
 
     public Question() {
     }
