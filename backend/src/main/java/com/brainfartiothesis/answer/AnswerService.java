@@ -13,9 +13,12 @@ public class AnswerService {
         this.answerRepository = answerRepository;
     }
 
-    public List<Answer> getAnswerByQuestionId(Long questionId) {
+    public List<Answer> getAnswersByQuestionId(Long questionId) { //Method to get answer for specific question
+        return answerRepository.findByQuestion_Id(questionId); //calls repository method and searches for all answers for id question
+    }
 
-
+    public Answer createAnswer(Answer answer) { //creates a answer
+        return answerRepository.save(answer); //saves it in database
     }
 
 
