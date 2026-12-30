@@ -49,3 +49,5 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `getAnswersByQuestionIdReturnsAnswersForQuestion()` | AI | Behåll. Kontrollerar att rätt lista med svar returneras och att repositoryt anropas med rätt questionId. |
 | `createAnswerSavesAnswerWithTextAndQuestionWhenQuestionExists()` | AI | Behåll. Kontrollerar att ett svar skapas med rätt text och frågerelation, sparas och returneras. |
 | `createAnswerThrowsAndDoesNotSaveWhenQuestionDoesNotExist()` | AI | Behåll. Kontrollerar att ett `RuntimeException` kastas när frågan saknas och att svaret inte sparas. |
+| `createQuestionReturns400WhenQuestionTextIsBlank()` | AI | Behåll. Kontrollerar att tom frågetext ger HTTP 400 och att tjänsten inte anropas. |
+| `createQuestionReturns400WhenCategoryIsBlank()` | AI | Behåll. Kontrollerar att tom kategori ger HTTP 400 och att tjänsten inte anropas. |
