@@ -23,9 +23,9 @@ public class AnswerController {
     }
 
     @PostMapping //Post endpoint
-    public ResponseEntity<Answer> createAnswer(@Valid @RequestBody Answer answer) { //Converts JSON to Answer object, valid validates
+    public ResponseEntity<Answer> createAnswer(@Valid @RequestBody AnswerRequest answerRequest) { //Converts JSON to Answer object, valid validates
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(answerService.createAnswer(answer)); //Sends answer to service, which calls repository and saves it in database
+                .body(answerService.createAnswer(answerRequest)); //Sends answer to service, which calls repository and saves it in database
     }
 
 
