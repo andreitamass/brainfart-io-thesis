@@ -35,6 +35,15 @@ public class Game {
     @JoinColumn(name = "room_id", nullable = false)
     private Room room;
 
+    public Question getCurrentQuestion() {
+        if (questions == null || currentQuestionNumber < 1 || //Checks that list exists
+                currentQuestionNumber > questions.size()) { //Stops questions which are either 0 or 11
+            throw new IllegalStateException("No current question available");
+        }
+
+        return questions.get(currentQuestionNumber - 1);
+    }
+
     public Game() { //Constructor
     }
 
