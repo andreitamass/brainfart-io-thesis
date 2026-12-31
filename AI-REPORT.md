@@ -54,6 +54,11 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `getAnswersByQuestionIdReturns200AndAnswerList()` | AI | Behåll. Kontrollerar att endpointen returnerar HTTP 200 med en JSON-array av svar och skickar rätt questionId till tjänsten. |
 | `createAnswerReturns201AndCreatedAnswer()` | AI | Behåll. Kontrollerar att endpointen returnerar HTTP 201 med skapat svar och skickar rätt AnswerRequest och questionId till tjänsten. |
 | `createAnswerReturns400WhenAnswerTextIsBlank()` | AI | Behåll. Kontrollerar att tom answerText ger HTTP 400 och att tjänsten inte anropas. |
+| `createAnswerReturns400WhenAnswerTextContainsOnlyWhitespace()` | AI | Behåll. Kontrollerar att answerText med enbart blanksteg ger HTTP 400 och att tjänsten inte anropas. |
+| `submitAnswerReturns200AndCorrectResultWhenAnswerIsCorrect()` | AI | Behåll. Kontrollerar att ett rätt svar ger HTTP 200 med `correct=true`, facitsvar och utdelade poäng. |
+| `submitAnswerReturns200AndIncorrectResultWhenAnswerIsWrong()` | AI | Behåll. Kontrollerar att ett felaktigt svar ger HTTP 200 med `correct=false` och noll poäng. |
+| `submitAnswerReturns400WhenAnswerTextIsEmpty()` | AI | Behåll. Kontrollerar att tom answerText vid svarsinlämning ger HTTP 400 och att tjänsten inte anropas. |
+| `submitAnswerReturns400WhenAnswerTextContainsOnlyWhitespace()` | AI | Behåll. Kontrollerar att answerText med enbart blanksteg vid svarsinlämning ger HTTP 400 och att tjänsten inte anropas. |
 | `calculatePopularityIndexCombinesSeoAndWikiWeights()` | AI | Behåll. Kontrollerar att SEO-index 80 och Wiki-index 40 ger popularitetsindex 68. |
 | `calculatePopularityIndexThrowsWhenSeoIndexIsAbove100()` | AI | Behåll. Kontrollerar att SEO-index över 100 ger `IllegalArgumentException`. |
 | `calculatePopularityIndexThrowsWhenWikiIndexIsNegative()` | AI | Behåll. Kontrollerar att negativt Wiki-index ger `IllegalArgumentException`. |
@@ -63,3 +68,9 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `calculateScoreReturns500PointsForPopularityIndex20()` | AI | Behåll. Kontrollerar att popularitetsindex 20 ger 500 poäng. |
 | `calculateScoreReturns600PointsForPopularityIndex0()` | AI | Behåll. Kontrollerar att popularitetsindex 0 ger 600 poäng. |
 | `calculateScoreThrowsWhenPopularityIndexIsAbove100()` | AI | Behåll. Kontrollerar att popularitetsindex över 100 ger `IllegalArgumentException`. |
+| `checkAnswerReturnsCorrectResultAndAwardsCalculatedPoints()` | AI | Behåll. Kontrollerar att rätt svar ger ett korrekt resultat med godkänt svar och poäng beräknade via `RarityService`. |
+| `checkAnswerReturnsIncorrectResultWhenAnswerDoesNotMatch()` | AI | Behåll. Kontrollerar att ett felaktigt svar ger `correct=false`, inget facitsvar och noll poäng utan att poängtjänsten anropas. |
+| `checkAnswerDoesNotMatchWhenPlayerAnswerIsEmpty()` | AI | Behåll. Kontrollerar att ett tomt spelar-svar inte matchar ett tomt godkänt svar och inte ger poäng. |
+| `checkAnswerDoesNotMatchWhenPlayerAnswerNormalizesToEmpty()` | AI | Behåll. Kontrollerar att ett svar som blir tomt efter normalisering inte matchar ett tomt normaliserat facitsvar. |
+| `checkAnswerMatchesEvenWhenPlayerUsesDifferentCapitalization()` | AI | Behåll. Kontrollerar att svar med annan versalisering matchar och ger poäng. |
+| `checkAnswerThrowsWhenQuestionDoesNotExist()` | AI | Behåll. Kontrollerar att svarskontrollen kastar `RuntimeException` när frågan saknas. |
