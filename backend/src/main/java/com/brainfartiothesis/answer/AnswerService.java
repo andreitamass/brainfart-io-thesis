@@ -1,5 +1,7 @@
 package com.brainfartiothesis.answer;
 
+import com.brainfartiothesis.gameplayer.GamePlayer;
+import com.brainfartiothesis.gameplayer.GamePlayerRepository;
 import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.question.QuestionRepository;
 import com.brainfartiothesis.rarity.RarityService;
@@ -14,15 +16,17 @@ public class AnswerService {
     private final QuestionRepository questionRepository; //Checks that question exists
     private final AnswerValidationService answerValidationService; //Normalize answers
     private final RarityService rarityService; //Counts score
+    private final GamePlayerRepository gamePlayerRepository;
 
     public AnswerService(AnswerRepository answerRepository,
                          QuestionRepository questionRepository,
                          AnswerValidationService answerValidationService,
-                         RarityService rarityService) {
+                         RarityService rarityService, GamePlayerRepository gamePlayerRepository) {
         this.answerRepository = answerRepository;
         this.questionRepository = questionRepository;
         this.answerValidationService = answerValidationService;
         this.rarityService = rarityService;
+        this.gamePlayerRepository = gamePlayerRepository;
     }
 
     public List<Answer> getAnswersByQuestionId(Long questionId) { //Method to get answer for specific question
@@ -42,9 +46,12 @@ public class AnswerService {
 
     }
 
-    public AnswerResult checkAnswer(AnswerRequest answerRequest, Long questionId) { //Gets users answer and the question to it
+    public AnswerResult checkAnswer(AnswerRequest answerRequest, Long questionId, Long gamePlayerId) { //Gets users answer and the question to it
         questionRepository.findById(questionId)
                 .orElseThrow(() -> new RuntimeException("Question not found")); //Checks if questions exists
+
+        GamePlayer gamePlayer = gamePlayerRepository.findById(gamePlayerId) //Searches after player game post in database
+                .orElseThrow(() -> new RuntimeException("GamePlayer not found"));
 
         String normalizedPlayerAnswer = answerValidationService.normalizeAnswer(answerRequest.getAnswerText()); //Normalize texts
         List<Answer> acceptedAnswers = answerRepository.findByQuestion_Id(questionId); //Gets all accepted answers to question
@@ -57,6 +64,8 @@ public class AnswerService {
                         && normalizedAcceptedAnswer.equals(normalizedPlayerAnswer)) {
 
                     int pointsAwarded = rarityService.calculateScore(acceptedAnswer.getPopularityIndex()); //Gets popularity index from database, sends it to rarity service which calculates points
+                    gamePlayer.setScore(gamePlayer.getScore() + pointsAwarded); //Gets player current points and add the new points
+                    gamePlayerRepository.save(gamePlayer); //saves changes in database
                     String message = "Correct answer! You earned " + pointsAwarded + " points.";
 
                     return new AnswerResult(true, acceptedAnswer.getAnswerText(), pointsAwarded, message); //Creates result
