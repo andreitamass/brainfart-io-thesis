@@ -2,6 +2,7 @@ package com.brainfartiothesis.answer;
 
 import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.question.QuestionRepository;
+import com.brainfartiothesis.rarity.RarityService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -9,12 +10,19 @@ import java.util.List;
 @Service
 public class AnswerService {
 
-    private final AnswerRepository answerRepository;
-    private final QuestionRepository questionRepository;
+    private final AnswerRepository answerRepository; //Gets accepted answers from database
+    private final QuestionRepository questionRepository; //Checks that question exists
+    private final AnswerValidationService answerValidationService; //Normalize answers
+    private final RarityService rarityService; //Counts score
 
-    public AnswerService(AnswerRepository answerRepository,  QuestionRepository questionRepository) {
+    public AnswerService(AnswerRepository answerRepository,
+                         QuestionRepository questionRepository,
+                         AnswerValidationService answerValidationService,
+                         RarityService rarityService) {
         this.answerRepository = answerRepository;
         this.questionRepository = questionRepository;
+        this.answerValidationService = answerValidationService;
+        this.rarityService = rarityService;
     }
 
     public List<Answer> getAnswersByQuestionId(Long questionId) { //Method to get answer for specific question
@@ -32,6 +40,31 @@ public class AnswerService {
 
         return answerRepository.save(answer); //saves it in database
 
+    }
+
+    public AnswerResult checkAnswer(AnswerRequest answerRequest, Long questionId) { //Gets users answer and the question to it
+        questionRepository.findById(questionId)
+                .orElseThrow(() -> new RuntimeException("Question not found")); //Checks if questions exists
+
+        String normalizedPlayerAnswer = answerValidationService.normalizeAnswer(answerRequest.getAnswerText()); //Normalize texts
+        List<Answer> acceptedAnswers = answerRepository.findByQuestion_Id(questionId); //Gets all accepted answers to question
+
+        if (!normalizedPlayerAnswer.isEmpty()) { //Checks so normalize answer is not empty
+            for (Answer acceptedAnswer : acceptedAnswers) { //Loops thru accepted answers
+                String normalizedAcceptedAnswer = answerValidationService.normalizeAnswer(acceptedAnswer.getAnswerText()); //Normalize the accepted answer
+
+                if (!normalizedAcceptedAnswer.isEmpty() //Compares if both normalize answers are accepted
+                        && normalizedAcceptedAnswer.equals(normalizedPlayerAnswer)) {
+
+                    int pointsAwarded = rarityService.calculateScore(acceptedAnswer.getPopularityIndex()); //Gets popularity index from database, sends it to rarity service which calculates points
+                    String message = "Correct answer! You earned " + pointsAwarded + " points.";
+
+                    return new AnswerResult(true, acceptedAnswer.getAnswerText(), pointsAwarded, message); //Creates result
+                }
+            }
+        }
+
+        return new AnswerResult(false, null, 0, "Answer not found. No points awarded."); //If no match is found
     }
 
 
