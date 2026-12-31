@@ -23,9 +23,14 @@ public class AnswerController {
     }
 
     @PostMapping("/questions/{questionId}/answers") //Post endpoint, to add a answer to a specific question
-    public ResponseEntity<Answer> createAnswer(@Valid @RequestBody AnswerRequest answerRequest, @PathVariable Long questionId) { //Converts JSON to Answer object, valid validates
+    public ResponseEntity<Answer> createAnswer(@Valid @RequestBody AnswerRequest answerRequest, @PathVariable Long questionId) { //Converts JSON to AnswerRequest object, valid validates
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(answerService.createAnswer(answerRequest, questionId)); //Sends answer to service, which calls repository and saves it in database
+    }
+
+    @PostMapping("/questions/{questionId}/submit") //Post endpoint
+    public ResponseEntity<AnswerResult> checkAnswer(@Valid @RequestBody AnswerRequest answerRequest, @PathVariable Long questionId) {
+        return ResponseEntity.ok(answerService.checkAnswer(answerRequest, questionId)); //Sends information to service
     }
 
 
