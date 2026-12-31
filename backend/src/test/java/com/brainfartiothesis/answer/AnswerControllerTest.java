@@ -81,6 +81,80 @@ class AnswerControllerTest {
         verify(answerService, never()).createAnswer(any(AnswerRequest.class), eq(questionId));
     }
 
+    @Test
+    void createAnswerReturns400WhenAnswerTextContainsOnlyWhitespace() throws Exception {
+        Long questionId = 12L;
+
+        mockMvc.perform(post("/api/questions/{questionId}/answers", questionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"answerText\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(answerService, never()).createAnswer(any(AnswerRequest.class), eq(questionId));
+    }
+
+    @Test
+    void submitAnswerReturns200AndCorrectResultWhenAnswerIsCorrect() throws Exception {
+        Long questionId = 12L;
+        AnswerResult result = new AnswerResult(true, "Stockholm", 200, "Correct answer! You earned 200 points.");
+        when(answerService.checkAnswer(any(AnswerRequest.class), eq(questionId))).thenReturn(result);
+
+        mockMvc.perform(post("/api/questions/{questionId}/submit", questionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"answerText\":\"Stockholm\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.correct").value(true))
+                .andExpect(jsonPath("$.correctAnswer").value("Stockholm"))
+                .andExpect(jsonPath("$.pointsAwarded").value(200))
+                .andExpect(jsonPath("$.message").value("Correct answer! You earned 200 points."));
+
+        ArgumentCaptor<AnswerRequest> requestCaptor = ArgumentCaptor.forClass(AnswerRequest.class);
+        verify(answerService).checkAnswer(requestCaptor.capture(), eq(questionId));
+        assertEquals("Stockholm", requestCaptor.getValue().getAnswerText());
+    }
+
+    @Test
+    void submitAnswerReturns200AndIncorrectResultWhenAnswerIsWrong() throws Exception {
+        Long questionId = 12L;
+        AnswerResult result = new AnswerResult(false, null, 0, "Answer not found. No points awarded.");
+        when(answerService.checkAnswer(any(AnswerRequest.class), eq(questionId))).thenReturn(result);
+
+        mockMvc.perform(post("/api/questions/{questionId}/submit", questionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"answerText\":\"Gothenburg\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.correct").value(false))
+                .andExpect(jsonPath("$.correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.pointsAwarded").value(0))
+                .andExpect(jsonPath("$.message").value("Answer not found. No points awarded."));
+
+        verify(answerService).checkAnswer(any(AnswerRequest.class), eq(questionId));
+    }
+
+    @Test
+    void submitAnswerReturns400WhenAnswerTextIsEmpty() throws Exception {
+        Long questionId = 12L;
+
+        mockMvc.perform(post("/api/questions/{questionId}/submit", questionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"answerText\":\"\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(answerService, never()).checkAnswer(any(AnswerRequest.class), eq(questionId));
+    }
+
+    @Test
+    void submitAnswerReturns400WhenAnswerTextContainsOnlyWhitespace() throws Exception {
+        Long questionId = 12L;
+
+        mockMvc.perform(post("/api/questions/{questionId}/submit", questionId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"answerText\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(answerService, never()).checkAnswer(any(AnswerRequest.class), eq(questionId));
+    }
+
     private Question createQuestion(Long id) {
         Question question = new Question();
         question.setId(id);
