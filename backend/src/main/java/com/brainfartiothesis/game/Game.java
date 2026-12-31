@@ -1,7 +1,10 @@
 package com.brainfartiothesis.game;
 
+import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.room.Room;
 import jakarta.persistence.*;
+
+import java.util.List;
 
 //Model for game
 //Represents a specific match
@@ -22,6 +25,11 @@ public class Game {
 
     @Column(nullable = false)
     private String status;
+
+    @ManyToMany //Checks what question belongs to what match
+    @JoinTable(name = "game_questions", joinColumns = @JoinColumn(name = "game_id"), inverseJoinColumns = @JoinColumn(name = "question_id")
+    )
+    private List<Question> questions;
 
     @ManyToOne
     @JoinColumn(name = "room_id", nullable = false)
@@ -60,6 +68,14 @@ public class Game {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public List<Question> getQuestions() {
+        return questions;
+    }
+
+    public void setQuestions(List<Question> questions) {
+        this.questions = questions;
     }
 
     public Room getRoom() {
