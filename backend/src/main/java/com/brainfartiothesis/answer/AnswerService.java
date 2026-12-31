@@ -53,6 +53,15 @@ public class AnswerService {
         GamePlayer gamePlayer = gamePlayerRepository.findById(gamePlayerId) //Searches after player game post in database
                 .orElseThrow(() -> new RuntimeException("GamePlayer not found"));
 
+        boolean questionBelongsToGame = gamePlayer.getGame() //Gets match which player is participating in
+                .getQuestions() //Gets the matchs 10 chosen questions
+                .stream()
+                .anyMatch(question -> question.getId().equals(questionId)); //Goes thru questions and searches for a questions where questionsId matches
+
+        if (!questionBelongsToGame) { //If questions is not found
+            throw new RuntimeException("Question does not belong to this game");
+        }
+
         //IF to make user not able to get more points of the same answer
         if (gamePlayer.isAnsweredCorrectly()) { //Gets player boolean value, if its true then the following runs
             return new AnswerResult( //Method closes so user cannot get more points for same answer
