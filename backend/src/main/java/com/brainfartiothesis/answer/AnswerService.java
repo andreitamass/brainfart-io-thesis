@@ -53,6 +53,16 @@ public class AnswerService {
         GamePlayer gamePlayer = gamePlayerRepository.findById(gamePlayerId) //Searches after player game post in database
                 .orElseThrow(() -> new RuntimeException("GamePlayer not found"));
 
+        //IF to make user not able to get more points of the same answer
+        if (gamePlayer.isAnsweredCorrectly()) { //Gets player boolean value, if its true then the following runs
+            return new AnswerResult( //Method closes so user cannot get more points for same answer
+                    false,
+                    null,
+                    0,
+                    "You have already answered this question."
+            );
+        }
+
         String normalizedPlayerAnswer = answerValidationService.normalizeAnswer(answerRequest.getAnswerText()); //Normalize texts
         List<Answer> acceptedAnswers = answerRepository.findByQuestion_Id(questionId); //Gets all accepted answers to question
 
@@ -65,6 +75,7 @@ public class AnswerService {
 
                     int pointsAwarded = rarityService.calculateScore(acceptedAnswer.getPopularityIndex()); //Gets popularity index from database, sends it to rarity service which calculates points
                     gamePlayer.setScore(gamePlayer.getScore() + pointsAwarded); //Gets player current points and add the new points
+                    gamePlayer.setAnsweredCorrectly(true); //Answer correct is true
                     gamePlayerRepository.save(gamePlayer); //saves changes in database
                     String message = "Correct answer! You earned " + pointsAwarded + " points.";
 
