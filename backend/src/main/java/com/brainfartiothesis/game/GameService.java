@@ -9,6 +9,7 @@ import com.brainfartiothesis.question.QuestionRepository;
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -87,10 +88,26 @@ public class GameService {
         return gamePlayers; //returns result
     }
 
+    @Transactional //Grouping multiple database operations into a single unit
+    public Game nextQuestion(Long gameId) { //Goes to next question in match
 
+        Game game = gameRepository.findById(gameId) //Gets match from database
+                .orElseThrow(() -> new RuntimeException("Game not found"));
 
+        game.nextQuestion(); //Calls method from Game which goes to next question
 
+        if (game.getStatus().equals("ACTIVE")) { //Checks if match is still active
 
+            List<GamePlayer> gamePlayers = gamePlayerRepository.findByGame_Id(gameId); //Gets all players from match
 
+            for (GamePlayer gamePlayer : gamePlayers) {
+                gamePlayer.setAnsweredCorrectly(false); //Loops through all GamePlayer objects in list, puts their boolean value as false
+            }
+
+            gamePlayerRepository.saveAll(gamePlayers); //Saves the player changes
+        }
+
+        return gameRepository.save(game); //Saves match
+    }
 
 }
