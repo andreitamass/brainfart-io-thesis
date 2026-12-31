@@ -4,6 +4,8 @@ import com.brainfartiothesis.gameplayer.GamePlayer;
 import com.brainfartiothesis.gameplayer.GamePlayerRepository;
 import com.brainfartiothesis.player.Player;
 import com.brainfartiothesis.player.PlayerRepository;
+import com.brainfartiothesis.question.Question;
+import com.brainfartiothesis.question.QuestionRepository;
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
 import org.springframework.stereotype.Service;
@@ -17,13 +19,15 @@ public class GameService {
     private final RoomRepository roomRepository; //Finds room
     private final GamePlayerRepository gamePlayerRepository; //Handles players in specific match
     private final PlayerRepository playerRepository; //Handles players
+    private final QuestionRepository questionRepository;
 
     //Constructor injection
-    public GameService(GameRepository gameRepository, RoomRepository roomRepository, GamePlayerRepository gamePlayerRepository,  PlayerRepository playerRepository) {
+    public GameService(GameRepository gameRepository, RoomRepository roomRepository, GamePlayerRepository gamePlayerRepository,  PlayerRepository playerRepository,  QuestionRepository questionRepository) {
         this.gameRepository = gameRepository;
         this.roomRepository = roomRepository;
         this.gamePlayerRepository = gamePlayerRepository;
         this.playerRepository = playerRepository;
+        this.questionRepository = questionRepository;
     }
 
     public void startGame(String roomCode) { //Method for starting game
@@ -31,7 +35,16 @@ public class GameService {
         Room room = roomRepository.findByRoomCode(roomCode) //Gets room from roomCode
                 .orElseThrow(() -> new RuntimeException("Room not found"));
 
+        List<Question> questions = questionRepository.findRandomQuestions(); //Gets 10 random questions
+
+        if (questions.size() < 10) { //Checks if there is 10 questions
+            throw new RuntimeException("Not enough active questions available");
+        }
+
+
         Game game = new  Game(); //Creates match object
+
+        game.setQuestions(questions); //Sets questions to match
 
         game.setRoom(room); //Connects match to room we got above
 
