@@ -29,8 +29,8 @@ public class AnswerController {
     }
 
     @PostMapping("/questions/{questionId}/submit") //Post endpoint
-    public ResponseEntity<AnswerResult> checkAnswer(@Valid @RequestBody AnswerRequest answerRequest, @PathVariable Long questionId) {
-        return ResponseEntity.ok(answerService.checkAnswer(answerRequest, questionId)); //Sends information to service
+    public ResponseEntity<AnswerResult> checkAnswer(@Valid @RequestBody AnswerRequest answerRequest, @PathVariable Long gamePlayerId ,@PathVariable Long questionId) {
+        return ResponseEntity.ok(answerService.checkAnswer(answerRequest, questionId, gamePlayerId)); //Sends information to service
     }
 
 

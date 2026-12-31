@@ -20,7 +20,11 @@ public class GamePlayer {
     private int score = 0; //Represents a specific players score in variable score, to always start on 0 on every new match
 
     @Column(nullable = false)
+    private boolean answeredCorrectly = false; //Checks if user has answered
+
+    @Column(nullable = false)
     private String status = "ACTIVE"; //Status for match, to always start as ACTIVE when match/new match starts
+
 
     @ManyToOne //Many "GamePlayers" can be related to one Player because player can participate in multiple matches
     @JoinColumn(name = "game_id", nullable = false) //Specifies foreign key column, game_id has id for match
@@ -43,6 +47,14 @@ public class GamePlayer {
 
     public int getScore() {
         return score;
+    }
+
+    public boolean isAnsweredCorrectly() {
+        return answeredCorrectly;
+    }
+
+    public void setAnsweredCorrectly(boolean answeredCorrectly) {
+        this.answeredCorrectly = answeredCorrectly;
     }
 
     public void setScore(int score) {
