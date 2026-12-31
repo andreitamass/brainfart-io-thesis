@@ -78,3 +78,6 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `getCurrentQuestionThrowsWhenQuestionsAreNull()` | AI | Behåll. Kontrollerar att `Game` kastar `IllegalStateException` när frågelistan är null. |
 | `getCurrentQuestionThrowsWhenCurrentQuestionNumberIsLessThanOne()` | AI | Behåll. Kontrollerar att `Game` kastar `IllegalStateException` när frågenumret är mindre än 1. |
 | `getCurrentQuestionThrowsWhenCurrentQuestionNumberExceedsQuestionCount()` | AI | Behåll. Kontrollerar att `Game` kastar `IllegalStateException` när frågenumret överstiger antalet frågor. |
+| `nextQuestionIncrementsCurrentQuestionNumber()` | AI | Behåll. Kontrollerar att nästa fråga ökar currentQuestionNumber från 1 till 2. |
+| `nextQuestionIncrementsToLastQuestion()` | AI | Behåll. Kontrollerar att frågenumret ökar från 9 till den sista frågan, nummer 10. |
+| `nextQuestionFinishesGameWhenOnLastQuestion()` | AI | Behåll. Kontrollerar att spelet får status `FINISHED` på sista frågan och att frågenumret stannar på 10. |
