@@ -74,3 +74,7 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `checkAnswerDoesNotMatchWhenPlayerAnswerNormalizesToEmpty()` | AI | Behåll. Kontrollerar att ett svar som blir tomt efter normalisering inte matchar ett tomt normaliserat facitsvar. |
 | `checkAnswerMatchesEvenWhenPlayerUsesDifferentCapitalization()` | AI | Behåll. Kontrollerar att svar med annan versalisering matchar och ger poäng. |
 | `checkAnswerThrowsWhenQuestionDoesNotExist()` | AI | Behåll. Kontrollerar att svarskontrollen kastar `RuntimeException` när frågan saknas. |
+| `getCurrentQuestionReturnsQuestionAtCurrentQuestionNumber()` | AI | Behåll. Kontrollerar att `Game` returnerar frågan på rätt plats när currentQuestionNumber är 2. |
+| `getCurrentQuestionThrowsWhenQuestionsAreNull()` | AI | Behåll. Kontrollerar att `Game` kastar `IllegalStateException` när frågelistan är null. |
+| `getCurrentQuestionThrowsWhenCurrentQuestionNumberIsLessThanOne()` | AI | Behåll. Kontrollerar att `Game` kastar `IllegalStateException` när frågenumret är mindre än 1. |
+| `getCurrentQuestionThrowsWhenCurrentQuestionNumberExceedsQuestionCount()` | AI | Behåll. Kontrollerar att `Game` kastar `IllegalStateException` när frågenumret överstiger antalet frågor. |
