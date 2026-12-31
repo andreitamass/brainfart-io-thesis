@@ -54,3 +54,12 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `getAnswersByQuestionIdReturns200AndAnswerList()` | AI | Behåll. Kontrollerar att endpointen returnerar HTTP 200 med en JSON-array av svar och skickar rätt questionId till tjänsten. |
 | `createAnswerReturns201AndCreatedAnswer()` | AI | Behåll. Kontrollerar att endpointen returnerar HTTP 201 med skapat svar och skickar rätt AnswerRequest och questionId till tjänsten. |
 | `createAnswerReturns400WhenAnswerTextIsBlank()` | AI | Behåll. Kontrollerar att tom answerText ger HTTP 400 och att tjänsten inte anropas. |
+| `calculatePopularityIndexCombinesSeoAndWikiWeights()` | AI | Behåll. Kontrollerar att SEO-index 80 och Wiki-index 40 ger popularitetsindex 68. |
+| `calculatePopularityIndexThrowsWhenSeoIndexIsAbove100()` | AI | Behåll. Kontrollerar att SEO-index över 100 ger `IllegalArgumentException`. |
+| `calculatePopularityIndexThrowsWhenWikiIndexIsNegative()` | AI | Behåll. Kontrollerar att negativt Wiki-index ger `IllegalArgumentException`. |
+| `calculateScoreReturns100PointsForPopularityIndex100()` | AI | Behåll. Kontrollerar att popularitetsindex 100 ger 100 poäng. |
+| `calculateScoreReturns200PointsForPopularityIndex80()` | AI | Behåll. Kontrollerar att popularitetsindex 80 ger 200 poäng. |
+| `calculateScoreReturns300PointsForPopularityIndex60()` | AI | Behåll. Kontrollerar att popularitetsindex 60 ger 300 poäng. |
+| `calculateScoreReturns500PointsForPopularityIndex20()` | AI | Behåll. Kontrollerar att popularitetsindex 20 ger 500 poäng. |
+| `calculateScoreReturns600PointsForPopularityIndex0()` | AI | Behåll. Kontrollerar att popularitetsindex 0 ger 600 poäng. |
+| `calculateScoreThrowsWhenPopularityIndexIsAbove100()` | AI | Behåll. Kontrollerar att popularitetsindex över 100 ger `IllegalArgumentException`. |
