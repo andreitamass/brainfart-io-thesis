@@ -44,6 +44,14 @@ public class Game {
         return questions.get(currentQuestionNumber - 1);
     }
 
+    public void nextQuestion() { //Method for next question
+        if (currentQuestionNumber >= totalQuestions) { //If wwe are not on last question
+            status = "FINISHED";
+        } else {
+            currentQuestionNumber++; //add new question
+        }
+    }
+
     public Game() { //Constructor
     }
 
