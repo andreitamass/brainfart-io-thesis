@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -49,6 +50,40 @@ class GameTest {
         game.setCurrentQuestionNumber(2);
 
         assertThrows(IllegalStateException.class, game::getCurrentQuestion);
+    }
+
+    @Test
+    void nextQuestionIncrementsCurrentQuestionNumber() {
+        Game game = new Game();
+        game.setCurrentQuestionNumber(1);
+        game.setTotalQuestions(10);
+
+        game.nextQuestion();
+
+        assertEquals(2, game.getCurrentQuestionNumber());
+    }
+
+    @Test
+    void nextQuestionIncrementsToLastQuestion() {
+        Game game = new Game();
+        game.setCurrentQuestionNumber(9);
+        game.setTotalQuestions(10);
+
+        game.nextQuestion();
+
+        assertEquals(10, game.getCurrentQuestionNumber());
+    }
+
+    @Test
+    void nextQuestionFinishesGameWhenOnLastQuestion() {
+        Game game = new Game();
+        game.setCurrentQuestionNumber(10);
+        game.setTotalQuestions(10);
+
+        game.nextQuestion();
+
+        assertEquals("FINISHED", game.getStatus());
+        assertEquals(10, game.getCurrentQuestionNumber());
     }
 
     private Question createQuestion(String questionText) {
