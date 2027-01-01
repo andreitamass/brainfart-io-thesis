@@ -8,8 +8,10 @@ import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.question.QuestionRepository;
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -86,6 +88,23 @@ public class GameService {
         List<GamePlayer> gamePlayers = gamePlayerRepository.findByGame_Id(gameId); //gets all gameplayer posters for respective match
 
         return gamePlayers; //returns result
+    }
+
+    public CurrentQuestionResponse getCurrentQuestion(Long gameId) {
+        Game game = gameRepository.findById(gameId) //Finds the game by sending gameId to repository
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found"));
+
+        try {
+            Question question = game.getCurrentQuestion(); //Using method in Question class
+            return new CurrentQuestionResponse(
+                    question.getQuestionText(), //Gets question text
+                    question.getCategory(), //Gets category
+                    game.getCurrentQuestionNumber(), //Gets question number
+                    game.getStatus() //Gets match status, then sends this to DTO
+            );
+        } catch (IllegalStateException exception) { //Error handler
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Current question not found", exception);
+        }
     }
 
     @Transactional //Grouping multiple database operations into a single unit

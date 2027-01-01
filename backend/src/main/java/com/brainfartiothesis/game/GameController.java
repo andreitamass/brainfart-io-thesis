@@ -36,5 +36,10 @@ public class GameController {
 
     }
 
+    @GetMapping("/{gameId}/current-question") //GET endpoint to get currect question
+    public ResponseEntity<CurrentQuestionResponse> getCurrentQuestion(@PathVariable Long gameId) {
+        return ResponseEntity.ok(gameService.getCurrentQuestion(gameId));
+    }
+
 
 }

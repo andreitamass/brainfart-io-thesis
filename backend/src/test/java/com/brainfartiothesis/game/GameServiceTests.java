@@ -14,6 +14,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -184,6 +186,50 @@ public class GameServiceTests {
 
         verify(gameRepository).findById(gameId);
         verify(gamePlayerRepository, never()).findByGame_Id(gameId);
+    }
+
+    @Test
+    void getCurrentQuestionReturnsCurrentQuestionDetails() {
+        Long gameId = 1L;
+        Game game = createGame(gameId, 2, 10, "ACTIVE");
+        game.setQuestions(createQuestions());
+        when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
+
+        CurrentQuestionResponse result = gameService.getCurrentQuestion(gameId);
+
+        assertEquals("Question 2", result.getQuestionText());
+        assertEquals("Test category", result.getCategory());
+        assertEquals(2, result.getCurrentQuestionNumber());
+        assertEquals("ACTIVE", result.getStatus());
+        verify(gameRepository).findById(gameId);
+    }
+
+    @Test
+    void getCurrentQuestionThrowsNotFoundWhenGameDoesNotExist() {
+        Long gameId = 99L;
+        when(gameRepository.findById(gameId)).thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> gameService.getCurrentQuestion(gameId)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND.value(), exception.getStatusCode().value());
+        verify(gameRepository).findById(gameId);
+    }
+
+    @Test
+    void getCurrentQuestionThrowsNotFoundWhenGameHasNoCurrentQuestion() {
+        Long gameId = 1L;
+        Game game = createGame(gameId, 1, 10, "ACTIVE");
+        when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> gameService.getCurrentQuestion(gameId)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND.value(), exception.getStatusCode().value());
     }
 
     private Game createGame(Long gameId, int currentQuestionNumber, int totalQuestions, String status) {

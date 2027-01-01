@@ -2,12 +2,15 @@ package com.brainfartiothesis.game;
 
 import com.brainfartiothesis.gameplayer.GamePlayer;
 import com.brainfartiothesis.player.Player;
+import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.room.Room;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -52,6 +55,11 @@ class GameControllerTests {
         game.setCurrentQuestionNumber(3);
         game.setTotalQuestions(10);
         game.setStatus("ACTIVE");
+        game.setQuestions(List.of(
+                createQuestion("First question"),
+                createQuestion("Second question"),
+                createQuestion("Third question")
+        ));
         game.setRoom(room);
         when(gameService.getGame(gameId)).thenReturn(game);
 
@@ -72,6 +80,10 @@ class GameControllerTests {
         Long gameId = 42L;
         Game game = new Game();
         game.setId(gameId);
+        game.setCurrentQuestionNumber(1);
+        game.setTotalQuestions(1);
+        game.setStatus("ACTIVE");
+        game.setQuestions(List.of(createQuestion("Name a capital city")));
 
         Player player = new Player();
         player.setId(15L);
@@ -95,5 +107,56 @@ class GameControllerTests {
                 .andExpect(jsonPath("$[0].player.nickname").value("Alex"));
 
         verify(gameService).getGameScore(gameId);
+    }
+
+    @Test
+    void getCurrentQuestionReturnsQuestionWithoutAcceptedAnswers() throws Exception {
+        Long gameId = 42L;
+        CurrentQuestionResponse response = new CurrentQuestionResponse(
+                "Name a capital city", "Geography", 2, "ACTIVE"
+        );
+        when(gameService.getCurrentQuestion(gameId)).thenReturn(response);
+
+        mockMvc.perform(get("/api/game/{gameId}/current-question", gameId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questionText").value("Name a capital city"))
+                .andExpect(jsonPath("$.category").value("Geography"))
+                .andExpect(jsonPath("$.currentQuestionNumber").value(2))
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.answers").doesNotExist())
+                .andExpect(jsonPath("$.correctAnswer").doesNotExist());
+
+        verify(gameService).getCurrentQuestion(gameId);
+    }
+
+    @Test
+    void getCurrentQuestionReturns404WhenGameDoesNotExist() throws Exception {
+        Long gameId = 404L;
+        when(gameService.getCurrentQuestion(gameId))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found"));
+
+        mockMvc.perform(get("/api/game/{gameId}/current-question", gameId))
+                .andExpect(status().isNotFound());
+
+        verify(gameService).getCurrentQuestion(gameId);
+    }
+
+    @Test
+    void getCurrentQuestionReturns404WhenGameHasNoCurrentQuestion() throws Exception {
+        Long gameId = 42L;
+        when(gameService.getCurrentQuestion(gameId))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Current question not found"));
+
+        mockMvc.perform(get("/api/game/{gameId}/current-question", gameId))
+                .andExpect(status().isNotFound());
+
+        verify(gameService).getCurrentQuestion(gameId);
+    }
+
+    private Question createQuestion(String questionText) {
+        Question question = new Question();
+        question.setQuestionText(questionText);
+        question.setCategory("Geography");
+        return question;
     }
 }
