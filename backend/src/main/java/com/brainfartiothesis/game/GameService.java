@@ -119,6 +119,8 @@ public class GameService {
 
         if (game.getStatus().equals("ACTIVE")) { //Checks if match is still active
 
+            game.setQuestionStartedAt(LocalDateTime.now());
+
             List<GamePlayer> gamePlayers = gamePlayerRepository.findByGame_Id(gameId); //Gets all players from match
 
             for (GamePlayer gamePlayer : gamePlayers) {
