@@ -81,3 +81,7 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `nextQuestionIncrementsCurrentQuestionNumber()` | AI | Behåll. Kontrollerar att nästa fråga ökar currentQuestionNumber från 1 till 2. |
 | `nextQuestionIncrementsToLastQuestion()` | AI | Behåll. Kontrollerar att frågenumret ökar från 9 till den sista frågan, nummer 10. |
 | `nextQuestionFinishesGameWhenOnLastQuestion()` | AI | Behåll. Kontrollerar att spelet får status `FINISHED` på sista frågan och att frågenumret stannar på 10. |
+| `nextQuestionIncrementsQuestionNumber()` | AI | Behåll. Kontrollerar att `GameService` går vidare från fråga 1 till fråga 2. |
+| `nextQuestionResetsPlayerAnswers()` | AI | Behåll. Kontrollerar att svarstatus återställs för spelarna när spelet går vidare till nästa fråga och att deltagarna sparas. |
+| `nextQuestionFinishesGame()` | AI | Behåll. Kontrollerar att spelet avslutas på sista frågan, frågenumret stannar kvar och spelardeltaganden inte återställs. |
+| `nextQuestionThrowsWhenGameDoesNotExist()` | AI | Behåll. Kontrollerar att `RuntimeException` kastas när matchen inte finns. |
