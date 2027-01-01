@@ -4,6 +4,7 @@ import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.room.Room;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 //Model for game
@@ -22,6 +23,9 @@ public class Game {
 
     @Column(nullable = false)
     private int totalQuestions;
+
+    @Column(nullable = false)
+    private LocalDateTime questionStartedAt;
 
     @Column(nullable = false)
     private String status;
