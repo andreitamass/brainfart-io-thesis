@@ -105,123 +105,90 @@ class AnswerControllerTest {
     }
 
     @Test
-    void submitAnswerReturns200AndCorrectResultWhenAnswerIsCorrect() throws Exception {
-        Long questionId = 12L;
-        Long gamePlayerId = 15L;
+    void submitAnswerReturns200WithoutExposingAcceptedAnswer() throws Exception {
+        Long gameId = 40L;
+        Long playerId = 20L;
+        GameAnswerResult result = new GameAnswerResult(true, "Correct answer.");
 
-        AnswerResult result = new AnswerResult(
-                true,
-                "Stockholm",
-                200,
-                "Correct answer! You earned 200 points."
-        );
+        when(answerService.submitAnswer(any(AnswerRequest.class), eq(gameId), eq(playerId)))
+                .thenReturn(result);
 
-        when(answerService.checkAnswer(
-                any(AnswerRequest.class),
-                eq(questionId),
-                eq(gamePlayerId)
-        )).thenReturn(result);
-
-        mockMvc.perform(post(
-                        "/api/game-players/{gamePlayerId}/questions/{questionId}/submit",
-                        gamePlayerId,
-                        questionId)
+        mockMvc.perform(post("/api/games/{gameId}/players/{playerId}/submit", gameId, playerId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"answerText\":\"Stockholm\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.correct").value(true))
-                .andExpect(jsonPath("$.correctAnswer").value("Stockholm"))
-                .andExpect(jsonPath("$.pointsAwarded").value(200))
-                .andExpect(jsonPath("$.message")
-                        .value("Correct answer! You earned 200 points."));
+                .andExpect(jsonPath("$.message").value("Correct answer."))
+                .andExpect(jsonPath("$.correctAnswer").doesNotExist())
+                .andExpect(jsonPath("$.pointsAwarded").doesNotExist());
 
         ArgumentCaptor<AnswerRequest> requestCaptor =
                 ArgumentCaptor.forClass(AnswerRequest.class);
 
-        verify(answerService).checkAnswer(
+        verify(answerService).submitAnswer(
                 requestCaptor.capture(),
-                eq(questionId),
-                eq(gamePlayerId)
+                eq(gameId),
+                eq(playerId)
         );
 
         assertEquals("Stockholm", requestCaptor.getValue().getAnswerText());
     }
 
     @Test
-    void submitAnswerReturns200AndIncorrectResultWhenAnswerIsWrong() throws Exception {
-        Long questionId = 12L;
-        Long gamePlayerId = 15L;
+    void submitAnswerReturns200WhenAnswerIsIncorrect() throws Exception {
+        Long gameId = 40L;
+        Long playerId = 20L;
+        GameAnswerResult result = new GameAnswerResult(false, "Answer not found.");
 
-        AnswerResult result = new AnswerResult(
-                false,
-                null,
-                0,
-                "Answer not found. No points awarded."
-        );
+        when(answerService.submitAnswer(any(AnswerRequest.class), eq(gameId), eq(playerId)))
+                .thenReturn(result);
 
-        when(answerService.checkAnswer(
-                any(AnswerRequest.class),
-                eq(questionId),
-                eq(gamePlayerId)
-        )).thenReturn(result);
-
-        mockMvc.perform(post(
-                        "/api/game-players/{gamePlayerId}/questions/{questionId}/submit",
-                        gamePlayerId,
-                        questionId)
+        mockMvc.perform(post("/api/games/{gameId}/players/{playerId}/submit", gameId, playerId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"answerText\":\"Gothenburg\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.correct").value(false))
-                .andExpect(jsonPath("$.correctAnswer").doesNotExist())
-                .andExpect(jsonPath("$.pointsAwarded").value(0))
-                .andExpect(jsonPath("$.message")
-                        .value("Answer not found. No points awarded."));
+                .andExpect(jsonPath("$.message").value("Answer not found."))
+                .andExpect(jsonPath("$.correctAnswer").doesNotExist());
 
-        verify(answerService).checkAnswer(
+        verify(answerService).submitAnswer(
                 any(AnswerRequest.class),
-                eq(questionId),
-                eq(gamePlayerId)
+                eq(gameId),
+                eq(playerId)
         );
     }
 
     @Test
     void submitAnswerReturns400WhenAnswerTextIsEmpty() throws Exception {
-        Long questionId = 12L;
-        Long gamePlayerId = 15L;
+        Long gameId = 40L;
+        Long playerId = 20L;
 
-        mockMvc.perform(post(
-                        "/api/game-players/{gamePlayerId}/questions/{questionId}/submit",
-                        gamePlayerId,
-                        questionId)
+        mockMvc.perform(post("/api/games/{gameId}/players/{playerId}/submit", gameId, playerId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"answerText\":\"\"}"))
                 .andExpect(status().isBadRequest());
 
-        verify(answerService, never()).checkAnswer(
+        verify(answerService, never()).submitAnswer(
                 any(AnswerRequest.class),
-                eq(questionId),
-                eq(gamePlayerId)
+                eq(gameId),
+                eq(playerId)
         );
     }
 
     @Test
     void submitAnswerReturns400WhenAnswerTextContainsOnlyWhitespace() throws Exception {
-        Long questionId = 12L;
-        Long gamePlayerId = 15L;
+        Long gameId = 40L;
+        Long playerId = 20L;
 
-        mockMvc.perform(post(
-                        "/api/game-players/{gamePlayerId}/questions/{questionId}/submit",
-                        gamePlayerId,
-                        questionId)
+        mockMvc.perform(post("/api/games/{gameId}/players/{playerId}/submit", gameId, playerId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"answerText\":\"   \"}"))
                 .andExpect(status().isBadRequest());
 
-        verify(answerService, never()).checkAnswer(
+        verify(answerService, never()).submitAnswer(
                 any(AnswerRequest.class),
-                eq(questionId),
-                eq(gamePlayerId)
+                eq(gameId),
+                eq(playerId)
         );
     }
 

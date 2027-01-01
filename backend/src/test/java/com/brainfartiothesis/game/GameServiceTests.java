@@ -23,6 +23,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -147,8 +148,10 @@ public class GameServiceTests {
         Game game = createGame(gameId, 1, 10, "ACTIVE");
         GamePlayer firstPlayer = new GamePlayer();
         firstPlayer.setAnsweredCorrectly(true);
+        firstPlayer.setSubmittedAnswer("First answer");
         GamePlayer secondPlayer = new GamePlayer();
         secondPlayer.setAnsweredCorrectly(true);
+        secondPlayer.setSubmittedAnswer("Second answer");
         List<GamePlayer> gamePlayers = List.of(firstPlayer, secondPlayer);
         when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
         when(gamePlayerRepository.findByGame_Id(gameId)).thenReturn(gamePlayers);
@@ -158,6 +161,8 @@ public class GameServiceTests {
 
         assertFalse(firstPlayer.isAnsweredCorrectly());
         assertFalse(secondPlayer.isAnsweredCorrectly());
+        assertNull(firstPlayer.getSubmittedAnswer());
+        assertNull(secondPlayer.getSubmittedAnswer());
         verify(gamePlayerRepository).findByGame_Id(gameId);
         verify(gamePlayerRepository).saveAll(gamePlayers);
     }

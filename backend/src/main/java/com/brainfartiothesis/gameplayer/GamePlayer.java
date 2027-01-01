@@ -22,6 +22,9 @@ public class GamePlayer {
     @Column(nullable = false)
     private boolean answeredCorrectly = false; //Checks if user has answered
 
+    @Column
+    private String submittedAnswer;
+
     @Column(nullable = false)
     private String status = "ACTIVE"; //Status for match, to always start as ACTIVE when match/new match starts
 
@@ -55,6 +58,14 @@ public class GamePlayer {
 
     public void setAnsweredCorrectly(boolean answeredCorrectly) {
         this.answeredCorrectly = answeredCorrectly;
+    }
+
+    public String getSubmittedAnswer() {
+        return submittedAnswer;
+    }
+
+    public void setSubmittedAnswer(String submittedAnswer) {
+        this.submittedAnswer = submittedAnswer;
     }
 
     public void setScore(int score) {

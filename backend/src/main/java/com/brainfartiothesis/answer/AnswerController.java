@@ -28,9 +28,9 @@ public class AnswerController {
                 .body(answerService.createAnswer(answerRequest, questionId)); //Sends answer to service, which calls repository and saves it in database
     }
 
-    @PostMapping("/game-players/{gamePlayerId}/questions/{questionId}/submit")
-    public ResponseEntity<AnswerResult> checkAnswer(@Valid @RequestBody AnswerRequest answerRequest, @PathVariable Long gamePlayerId, @PathVariable Long questionId) {
-        return ResponseEntity.ok(answerService.checkAnswer(answerRequest, questionId, gamePlayerId)); //sends information to service
+    @PostMapping("/games/{gameId}/players/{playerId}/submit") //Post endpoint
+    public ResponseEntity<GameAnswerResult> submitAnswer(@Valid @RequestBody AnswerRequest answerRequest, @PathVariable Long gameId, @PathVariable Long playerId) {
+        return ResponseEntity.ok(answerService.submitAnswer(answerRequest, gameId, playerId)); //Sends informtion to service
     }
 
 

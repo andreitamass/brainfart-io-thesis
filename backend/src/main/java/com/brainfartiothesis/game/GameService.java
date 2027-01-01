@@ -125,6 +125,7 @@ public class GameService {
 
             for (GamePlayer gamePlayer : gamePlayers) {
                 gamePlayer.setAnsweredCorrectly(false); //Loops through all GamePlayer objects in list, puts their boolean value as false
+                gamePlayer.setSubmittedAnswer(null);
             }
 
             gamePlayerRepository.saveAll(gamePlayers); //Saves the player changes
