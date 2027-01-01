@@ -85,3 +85,8 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `nextQuestionResetsPlayerAnswers()` | AI | Behåll. Kontrollerar att svarstatus återställs för spelarna när spelet går vidare till nästa fråga och att deltagarna sparas. |
 | `nextQuestionFinishesGame()` | AI | Behåll. Kontrollerar att spelet avslutas på sista frågan, frågenumret stannar kvar och spelardeltaganden inte återställs. |
 | `nextQuestionThrowsWhenGameDoesNotExist()` | AI | Behåll. Kontrollerar att `RuntimeException` kastas när matchen inte finns. |
+| `checkGameTimersFetchesActiveGamesFromRepository()` | AI | Behåll. Kontrollerar att timer-tjänsten hämtar spel med status `ACTIVE` från repositoryt. |
+| `checkGameTimersAdvancesGameWhenQuestionTimeIsUp()` | AI | Behåll. Kontrollerar att `GameService.nextQuestion()` anropas när frågetiden har gått ut. |
+| `checkGameTimersDoesNotAdvanceGameWhenQuestionTimeIsNotUp()` | AI | Behåll. Kontrollerar att nästa fråga inte startas innan frågetiden har gått ut. |
+| `checkGameTimersAdvancesOnlyExpiredGamesWhenSeveralAreActive()` | AI | Behåll. Kontrollerar att endast det aktiva spelet vars frågetid gått ut går vidare när flera aktiva spel behandlas. |
+| `checkGameTimersDoesNotProcessGamesWhenThereAreNoActiveGames()` | AI | Behåll. Kontrollerar att inga spel behandlas eller avanceras när repositoryt inte returnerar några aktiva spel. |
