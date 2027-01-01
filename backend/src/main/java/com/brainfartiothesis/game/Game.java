@@ -4,6 +4,7 @@ import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.room.Room;
 import jakarta.persistence.*;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -54,6 +55,12 @@ public class Game {
         } else {
             currentQuestionNumber++; //add new question
         }
+    }
+
+    public boolean isQuestionTimeUp() { //Timer
+
+        Duration duration = Duration.between(questionStartedAt, LocalDateTime.now());
+        return duration.getSeconds() >= 20;
     }
 
     public Game() { //Constructor
