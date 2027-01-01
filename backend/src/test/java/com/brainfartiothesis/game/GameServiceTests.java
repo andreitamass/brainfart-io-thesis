@@ -4,6 +4,8 @@ import com.brainfartiothesis.gameplayer.GamePlayer;
 import com.brainfartiothesis.gameplayer.GamePlayerRepository;
 import com.brainfartiothesis.player.Player;
 import com.brainfartiothesis.player.PlayerRepository;
+import com.brainfartiothesis.question.Question;
+import com.brainfartiothesis.question.QuestionRepository;
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
 import org.junit.jupiter.api.Test;
@@ -13,13 +15,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -41,13 +46,18 @@ public class GameServiceTests {
     @Mock
     private PlayerRepository playerRepository;
 
+    @Mock
+    private QuestionRepository questionRepository;
+
     @InjectMocks //Creates GameService and injects mocks
     private GameService gameService;
 
     @Test
     void startGameSavesGameWithRoomAndInitialValues() { //Tests that match is saved, right room is connected to match and that there is 1 question at start, 10 total questions and status active
         Room room = new Room();
+        List<Question> questions = createQuestions();
         when(roomRepository.findByRoomCode("ROOM01")).thenReturn(Optional.of(room));
+        when(questionRepository.findRandomQuestions()).thenReturn(questions);
         when(playerRepository.findByRoom(room)).thenReturn(List.of());
 
         gameService.startGame("ROOM01");
@@ -57,6 +67,8 @@ public class GameServiceTests {
 
         Game savedGame = gameCaptor.getValue();
         assertSame(room, savedGame.getRoom());
+        assertSame(questions, savedGame.getQuestions());
+        assertEquals(10, savedGame.getQuestions().size());
         assertEquals(1, savedGame.getCurrentQuestionNumber());
         assertEquals(10, savedGame.getTotalQuestions());
         assertEquals("ACTIVE", savedGame.getStatus());
@@ -77,6 +89,7 @@ public class GameServiceTests {
         Player firstPlayer = new Player();
         Player secondPlayer = new Player();
         when(roomRepository.findByRoomCode("ROOM01")).thenReturn(Optional.of(room));
+        when(questionRepository.findRandomQuestions()).thenReturn(createQuestions());
         when(playerRepository.findByRoom(room)).thenReturn(List.of(firstPlayer, secondPlayer));
 
         gameService.startGame("ROOM01");
@@ -104,11 +117,92 @@ public class GameServiceTests {
     void startGameSavesGameWithoutGamePlayersWhenRoomHasNoPlayers() { //Tests that match is created even if there is no players, no gamePlayers created
         Room room = new Room();
         when(roomRepository.findByRoomCode("ROOM01")).thenReturn(Optional.of(room));
+        when(questionRepository.findRandomQuestions()).thenReturn(createQuestions());
         when(playerRepository.findByRoom(room)).thenReturn(List.of());
 
         gameService.startGame("ROOM01");
 
         verify(gameRepository).save(any(Game.class));
         verify(gamePlayerRepository, never()).save(any(GamePlayer.class));
+    }
+
+    @Test
+    void nextQuestionIncrementsQuestionNumber() {
+        Long gameId = 1L;
+        Game game = createGame(gameId, 1, 10, "ACTIVE");
+        when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
+        when(gameRepository.save(game)).thenReturn(game);
+
+        gameService.nextQuestion(gameId);
+
+        assertEquals(2, game.getCurrentQuestionNumber());
+        verify(gameRepository).findById(gameId);
+    }
+
+    @Test
+    void nextQuestionResetsPlayerAnswers() {
+        Long gameId = 1L;
+        Game game = createGame(gameId, 1, 10, "ACTIVE");
+        GamePlayer firstPlayer = new GamePlayer();
+        firstPlayer.setAnsweredCorrectly(true);
+        GamePlayer secondPlayer = new GamePlayer();
+        secondPlayer.setAnsweredCorrectly(true);
+        List<GamePlayer> gamePlayers = List.of(firstPlayer, secondPlayer);
+        when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
+        when(gamePlayerRepository.findByGame_Id(gameId)).thenReturn(gamePlayers);
+        when(gameRepository.save(game)).thenReturn(game);
+
+        gameService.nextQuestion(gameId);
+
+        assertFalse(firstPlayer.isAnsweredCorrectly());
+        assertFalse(secondPlayer.isAnsweredCorrectly());
+        verify(gamePlayerRepository).findByGame_Id(gameId);
+        verify(gamePlayerRepository).saveAll(gamePlayers);
+    }
+
+    @Test
+    void nextQuestionFinishesGame() {
+        Long gameId = 1L;
+        Game game = createGame(gameId, 10, 10, "ACTIVE");
+        when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
+        when(gameRepository.save(game)).thenReturn(game);
+
+        gameService.nextQuestion(gameId);
+
+        assertEquals("FINISHED", game.getStatus());
+        assertEquals(10, game.getCurrentQuestionNumber());
+        verify(gamePlayerRepository, never()).findByGame_Id(gameId);
+        verify(gamePlayerRepository, never()).saveAll(anyList());
+    }
+
+    @Test
+    void nextQuestionThrowsWhenGameDoesNotExist() {
+        Long gameId = 99L;
+        when(gameRepository.findById(gameId)).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class, () -> gameService.nextQuestion(gameId));
+
+        verify(gameRepository).findById(gameId);
+        verify(gamePlayerRepository, never()).findByGame_Id(gameId);
+    }
+
+    private Game createGame(Long gameId, int currentQuestionNumber, int totalQuestions, String status) {
+        Game game = new Game();
+        game.setId(gameId);
+        game.setCurrentQuestionNumber(currentQuestionNumber);
+        game.setTotalQuestions(totalQuestions);
+        game.setStatus(status);
+        return game;
+    }
+
+    private List<Question> createQuestions() {
+        List<Question> questions = new ArrayList<>();
+        for (int i = 1; i <= 10; i++) {
+            Question question = new Question();
+            question.setQuestionText("Question " + i);
+            question.setCategory("Test category");
+            questions.add(question);
+        }
+        return questions;
     }
 }
