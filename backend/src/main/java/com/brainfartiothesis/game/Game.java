@@ -106,4 +106,8 @@ public class Game {
     public void setRoom(Room room) {
         this.room = room;
     }
+
+    public void setQuestionStartedAt(LocalDateTime questionStartedAt) {
+        this.questionStartedAt = questionStartedAt;
+    }
 }

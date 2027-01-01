@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service //Service
@@ -54,6 +55,7 @@ public class GameService {
         game.setCurrentQuestionNumber(1); //set current question to 1 at start of game
         game.setTotalQuestions(10); //sets total of 10 questions in one game
         game.setStatus("ACTIVE"); //sets status of game to Active
+        game.setQuestionStartedAt(LocalDateTime.now());
 
         gameRepository.save(game); //Saves match in database
 
