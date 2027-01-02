@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -135,6 +136,44 @@ public class PlayerServiceTests {
 
         assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
         verify(playerRepository, never()).save(any(Player.class));
+    }
+
+    @Test
+    void joinRoomSendsPlayerJoinedMessageToRoom() {
+
+        Room room = new Room();
+        room.setMaxPlayers(8);
+
+        PlayerRequest request = createRequest("Sam", "ABC123");
+
+        Player savedPlayer = new Player();
+        savedPlayer.setNickname("Sam");
+        savedPlayer.setRoom(room);
+        savedPlayer.setId(42L);
+
+        when(roomRepository.findByRoomCode("ABC123"))
+                .thenReturn(Optional.of(room));
+
+        when(playerRepository.findByRoom_RoomCode("ABC123"))
+                .thenReturn(List.of());
+
+        when(playerRepository.save(any(Player.class)))
+                .thenReturn(savedPlayer);
+
+        playerService.joinRoom(request);
+
+        ArgumentCaptor<PlayerJoinedMessage> messageCaptor =
+                ArgumentCaptor.forClass(PlayerJoinedMessage.class);
+
+        verify(roomWebSocketService).sendPlayerJoined(
+                eq("ABC123"),
+                messageCaptor.capture()
+        );
+
+        PlayerJoinedMessage message = messageCaptor.getValue();
+
+        assertEquals(42L, message.getPlayerId());
+        assertEquals("Sam", message.getNickname());
     }
 
     private List<Player> createExistingPlayers(int count) { //Helper method, creates a list with players
