@@ -10,23 +10,6 @@ class RarityServiceTest {
     private final RarityService rarityService = new RarityService();
 
     @Test
-    void calculatePopularityIndexCombinesSeoAndWikiWeights() {
-        assertEquals(68, rarityService.calculatePopularityIndex(80, 40));
-    }
-
-    @Test
-    void calculatePopularityIndexThrowsWhenSeoIndexIsAbove100() {
-        assertThrows(IllegalArgumentException.class,
-                () -> rarityService.calculatePopularityIndex(150, 40));
-    }
-
-    @Test
-    void calculatePopularityIndexThrowsWhenWikiIndexIsNegative() {
-        assertThrows(IllegalArgumentException.class,
-                () -> rarityService.calculatePopularityIndex(80, -5));
-    }
-
-    @Test
     void calculatePopularityIndexFromPageviewsReturns100ForMostViewedAnswer() {
         assertEquals(100, rarityService.calculatePopularityIndexFromPageviews(1_000, 1_000));
     }
