@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -86,12 +87,22 @@ public class GameService {
 
     }
 
-    public List<GamePlayer> getGameScore (Long gameId) { //Gets match id, and then score for that match
+    public List<LeaderboardEntry> getGameScore (Long gameId) { //Gets match id, and then score for that match
 
         List<GamePlayer> gamePlayers = gamePlayerRepository.findByGame_Id(gameId);//gets all gameplayer posters for respective match
         gamePlayers.sort(Comparator.comparingInt(GamePlayer::getScore).reversed());
+        List<LeaderboardEntry> leaderboard = new ArrayList<>(); //adds object to leaderboard
 
-        return gamePlayers; //returns result
+        for (GamePlayer gamePlayer : gamePlayers) { //Going through all GamePlayers
+            LeaderboardEntry entry = new LeaderboardEntry(
+                    gamePlayer.getPlayer().getNickname(), //Gets players score and nickname
+                    gamePlayer.getScore()
+            );
+
+            leaderboard.add(entry); //Adds it leaderboard
+        }
+
+        return leaderboard; //returns result
     }
 
     public CurrentQuestionResponse getCurrentQuestion(Long gameId) {
