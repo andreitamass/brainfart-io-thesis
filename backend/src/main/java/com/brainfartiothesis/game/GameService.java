@@ -8,6 +8,7 @@ import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.question.QuestionRepository;
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
+import com.brainfartiothesis.room.RoomWebSocketService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,14 +27,16 @@ public class GameService {
     private final GamePlayerRepository gamePlayerRepository; //Handles players in specific match
     private final PlayerRepository playerRepository; //Handles players
     private final QuestionRepository questionRepository;
+    private final RoomWebSocketService roomWebSocketService;
 
     //Constructor injection
-    public GameService(GameRepository gameRepository, RoomRepository roomRepository, GamePlayerRepository gamePlayerRepository,  PlayerRepository playerRepository,  QuestionRepository questionRepository) {
+    public GameService(GameRepository gameRepository, RoomRepository roomRepository, GamePlayerRepository gamePlayerRepository,  PlayerRepository playerRepository,  QuestionRepository questionRepository,  RoomWebSocketService roomWebSocketService) {
         this.gameRepository = gameRepository;
         this.roomRepository = roomRepository;
         this.gamePlayerRepository = gamePlayerRepository;
         this.playerRepository = playerRepository;
         this.questionRepository = questionRepository;
+        this.roomWebSocketService = roomWebSocketService;
     }
 
     public void startGame(String roomCode) { //Method for starting game
@@ -47,7 +50,6 @@ public class GameService {
             throw new RuntimeException("Not enough active questions available");
         }
 
-
         Game game = new  Game(); //Creates match object
 
         game.setQuestions(questions); //Sets questions to match
@@ -59,7 +61,9 @@ public class GameService {
         game.setStatus("ACTIVE"); //sets status of game to Active
         game.setQuestionStartedAt(LocalDateTime.now());
 
-        gameRepository.save(game); //Saves match in database
+        game = gameRepository.save(game); //Saves match in database
+
+        Question currentQuestion = game.getCurrentQuestion();
 
         //Saves game before gamePlayer because gamePlayer needs match ID which is saved in database
 
@@ -75,6 +79,15 @@ public class GameService {
             gamePlayerRepository.save(gamePlayer); //saves every gamePlayer in database
 
         }
+
+        QuestionStartedMessage message = new QuestionStartedMessage( //Creates message
+                currentQuestion.getId(),
+                currentQuestion.getQuestionText(),
+                game.getCurrentQuestionNumber(),
+                20
+        );
+
+        roomWebSocketService.sendQuestionStarted(game.getId(), message); //Sends question to all players
 
     }
 
