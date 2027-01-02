@@ -30,9 +30,9 @@ public class GameController {
     }
 
     @GetMapping("/{gameId}/results") //GET-endpoint
-    public ResponseEntity<List<GamePlayer>> getScore(@PathVariable Long gameId) { //Gets match ID from URL
-        List<GamePlayer> gamePlayers = gameService.getGameScore(gameId); //gets all players from match and their score and saves it in list
-        return ResponseEntity.ok(gamePlayers); //returns list with 200 OK
+    public ResponseEntity<List<LeaderboardEntry>> getScore(@PathVariable Long gameId) { //Gets match ID from URL
+        List<LeaderboardEntry> leaderboard = gameService.getGameScore(gameId); //gets all players from match and their score and saves it in list
+        return ResponseEntity.ok(leaderboard); //returns list with 200 OK
 
     }
 
