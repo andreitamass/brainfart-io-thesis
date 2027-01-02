@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -137,6 +138,7 @@ public class GameServiceTests {
     void nextQuestionIncrementsQuestionNumber() {
         Long gameId = 1L;
         Game game = createGame(gameId, 1, 10, "ACTIVE");
+        game.setQuestions(createQuestions());
         when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
         when(gameRepository.save(game)).thenReturn(game);
 
@@ -150,6 +152,7 @@ public class GameServiceTests {
     void nextQuestionResetsPlayerAnswers() {
         Long gameId = 1L;
         Game game = createGame(gameId, 1, 10, "ACTIVE");
+        game.setQuestions(createQuestions());
         GamePlayer firstPlayer = new GamePlayer();
         firstPlayer.setAnsweredCorrectly(true);
         firstPlayer.setSubmittedAnswer("First answer");
@@ -172,6 +175,39 @@ public class GameServiceTests {
     }
 
     @Test
+    void nextQuestionBroadcastsStartedMessageAndResetsPlayerAnswers() {
+        Long gameId = 1L;
+        Game game = createGame(gameId, 1, 10, "ACTIVE");
+        game.setQuestions(createQuestions());
+
+        GamePlayer gamePlayer = new GamePlayer();
+        gamePlayer.setAnsweredCorrectly(true);
+        gamePlayer.setSubmittedAnswer("Old answer");
+        List<GamePlayer> gamePlayers = List.of(gamePlayer);
+
+        when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
+        when(gamePlayerRepository.findByGame_Id(gameId)).thenReturn(gamePlayers);
+        when(gameRepository.save(game)).thenReturn(game);
+
+        gameService.nextQuestion(gameId);
+
+        assertEquals(2, game.getCurrentQuestionNumber());
+        assertFalse(gamePlayer.isAnsweredCorrectly());
+        assertNull(gamePlayer.getSubmittedAnswer());
+
+        ArgumentCaptor<QuestionStartedMessage> messageCaptor =
+                ArgumentCaptor.forClass(QuestionStartedMessage.class);
+        verify(roomWebSocketService).sendQuestionStarted(eq(gameId), messageCaptor.capture());
+
+        QuestionStartedMessage message = messageCaptor.getValue();
+        assertEquals(2L, message.getQuestionId());
+        assertEquals("Question 2", message.getQuestionText());
+        assertEquals(2, message.getQuestionNumber());
+        assertEquals(20, message.getTimeLimit());
+        verify(gamePlayerRepository).saveAll(gamePlayers);
+    }
+
+    @Test
     void nextQuestionFinishesGame() {
         Long gameId = 1L;
         Game game = createGame(gameId, 10, 10, "ACTIVE");
@@ -184,6 +220,7 @@ public class GameServiceTests {
         assertEquals(10, game.getCurrentQuestionNumber());
         verify(gamePlayerRepository, never()).findByGame_Id(gameId);
         verify(gamePlayerRepository, never()).saveAll(anyList());
+        verify(roomWebSocketService, never()).sendQuestionStarted(eq(gameId), any(QuestionStartedMessage.class));
     }
 
     @Test
@@ -302,6 +339,8 @@ public class GameServiceTests {
         List<Question> questions = new ArrayList<>();
         for (int i = 1; i <= 10; i++) {
             Question question = new Question();
+            question.setId((long) i);
+            question.setId((long) i);
             question.setQuestionText("Question " + i);
             question.setCategory("Test category");
             questions.add(question);

@@ -155,6 +155,18 @@ public class GameService {
             }
 
             gamePlayerRepository.saveAll(gamePlayers); //Saves the player changes
+
+            Question currentQuestion = game.getCurrentQuestion(); //Gets new question
+
+            QuestionStartedMessage message = new QuestionStartedMessage( //Creates message
+                    currentQuestion.getId(),
+                    currentQuestion.getQuestionText(),
+                    game.getCurrentQuestionNumber(),
+                    20
+            );
+
+            roomWebSocketService.sendQuestionStarted(gameId, message); //Sends message to players in room
+
         }
 
         return gameRepository.save(game); //Saves match
