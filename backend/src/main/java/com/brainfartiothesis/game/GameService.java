@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 @Service //Service
@@ -87,7 +88,8 @@ public class GameService {
 
     public List<GamePlayer> getGameScore (Long gameId) { //Gets match id, and then score for that match
 
-        List<GamePlayer> gamePlayers = gamePlayerRepository.findByGame_Id(gameId); //gets all gameplayer posters for respective match
+        List<GamePlayer> gamePlayers = gamePlayerRepository.findByGame_Id(gameId);//gets all gameplayer posters for respective match
+        gamePlayers.sort(Comparator.comparingInt(GamePlayer::getScore).reversed());
 
         return gamePlayers; //returns result
     }
