@@ -8,6 +8,7 @@ import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.question.QuestionRepository;
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
+import com.brainfartiothesis.room.RoomWebSocketService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -42,6 +43,9 @@ public class GameServiceTests {
 
     @Mock
     private RoomRepository roomRepository;
+
+    @Mock
+    private RoomWebSocketService roomWebSocketService;
 
     @Mock
     private GamePlayerRepository gamePlayerRepository;

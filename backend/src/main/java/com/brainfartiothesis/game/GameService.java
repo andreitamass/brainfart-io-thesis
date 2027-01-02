@@ -61,7 +61,7 @@ public class GameService {
         game.setStatus("ACTIVE"); //sets status of game to Active
         game.setQuestionStartedAt(LocalDateTime.now());
 
-        game = gameRepository.save(game); //Saves match in database
+        gameRepository.save(game); //Saves match in database
 
         Question currentQuestion = game.getCurrentQuestion();
 
