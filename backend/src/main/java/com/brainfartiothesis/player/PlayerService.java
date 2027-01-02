@@ -2,6 +2,7 @@ package com.brainfartiothesis.player;
 
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
+import com.brainfartiothesis.room.RoomWebSocketService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,9 +15,12 @@ public class PlayerService {
 
     private final RoomRepository roomRepository;
     private final PlayerRepository playerRepository;
-    public PlayerService(PlayerRepository playerRepository, RoomRepository roomRepository) { //Constructor which gets and saves player and finds and gets room
+    private final RoomWebSocketService roomWebSocketService;
+
+    public PlayerService(PlayerRepository playerRepository, RoomRepository roomRepository, RoomWebSocketService roomWebSocketService) { //Constructor which gets and saves player and finds and gets room
         this.playerRepository = playerRepository;
         this.roomRepository = roomRepository;
+        this.roomWebSocketService = roomWebSocketService;
     }
 
     //Method to join room
@@ -41,14 +45,18 @@ public class PlayerService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Room is full!"); //Throws conflict 409 exception
         }
 
-
         Player player = new Player(); //Datatype Player, player variable, new Player-object
 
         player.setNickname(request.getNickname()); //Gets nickname from request, and sets it on player-object
 
         player.setRoom(foundRoom); //Connect player-object to room-object
 
-        return playerRepository.save(player); //Saves player object in database
+        Player savedPlayer = playerRepository.save(player); //Saves player object in database
+
+        roomWebSocketService.sendPlayerJoined(request.getRoomCode(), savedPlayer); //Sends websocket message
+
+        return savedPlayer; //Returns the saved player
+
         //If player leaves room before inserting nickname, player will NOT be saved in database
     }
 
