@@ -34,6 +34,17 @@ public class RarityService {
 
     }
 
+    // Converts pageviews into a relative popularity index within one comparison group.
+    public int calculatePopularityIndexFromPageviews(long pageviews, long maxPageviews) {
+        if (pageviews < 0 || maxPageviews < 0 || pageviews > maxPageviews) {
+            throw new IllegalArgumentException("Pageviews must be between zero and the maximum pageviews");
+        }
+        if (maxPageviews == 0) {
+            return 0;
+        }
+        return (int) Math.round((double) pageviews / maxPageviews * 100);
+    }
+
 
 
 

@@ -27,6 +27,28 @@ class RarityServiceTest {
     }
 
     @Test
+    void calculatePopularityIndexFromPageviewsReturns100ForMostViewedAnswer() {
+        assertEquals(100, rarityService.calculatePopularityIndexFromPageviews(1_000, 1_000));
+    }
+
+    @Test
+    void calculatePopularityIndexFromPageviewsScalesOtherAnswersRelativeToMostViewed() {
+        assertEquals(50, rarityService.calculatePopularityIndexFromPageviews(500, 1_000));
+        assertEquals(0, rarityService.calculatePopularityIndexFromPageviews(0, 1_000));
+    }
+
+    @Test
+    void calculatePopularityIndexFromPageviewsReturnsZeroWhenAllCountsAreZero() {
+        assertEquals(0, rarityService.calculatePopularityIndexFromPageviews(0, 0));
+    }
+
+    @Test
+    void calculatePopularityIndexFromPageviewsRejectsCountsAboveMaximum() {
+        assertThrows(IllegalArgumentException.class,
+                () -> rarityService.calculatePopularityIndexFromPageviews(101, 100));
+    }
+
+    @Test
     void calculateScoreReturns100PointsForPopularityIndex100() {
         assertEquals(100, rarityService.calculateScore(100));
     }
