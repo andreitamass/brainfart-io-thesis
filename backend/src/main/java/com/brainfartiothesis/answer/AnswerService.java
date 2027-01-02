@@ -6,12 +6,14 @@ import com.brainfartiothesis.gameplayer.GamePlayer;
 import com.brainfartiothesis.gameplayer.GamePlayerRepository;
 import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.question.QuestionRepository;
+import com.brainfartiothesis.rarity.RarityService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AnswerService {
@@ -21,13 +23,15 @@ public class AnswerService {
     private final AnswerValidationService answerValidationService; //Normalize answers
     private final GamePlayerRepository gamePlayerRepository;
     private final GameRepository gameRepository;
+    private final RarityService rarityService;
 
-    public AnswerService(AnswerRepository answerRepository, QuestionRepository questionRepository, AnswerValidationService answerValidationService, GamePlayerRepository gamePlayerRepository, GameRepository gameRepository) {
+    public AnswerService(AnswerRepository answerRepository, QuestionRepository questionRepository, AnswerValidationService answerValidationService, GamePlayerRepository gamePlayerRepository, GameRepository gameRepository, RarityService rarityService) {
         this.answerRepository = answerRepository;
         this.questionRepository = questionRepository;
         this.answerValidationService = answerValidationService;
         this.gamePlayerRepository = gamePlayerRepository;
         this.gameRepository = gameRepository;
+        this.rarityService = rarityService;
     }
 
     public List<Answer> getAnswersByQuestionId(Long questionId) { //Method to get answer for specific question
@@ -81,14 +85,28 @@ public class AnswerService {
         String normalizedPlayerAnswer = answerValidationService.normalizeAnswer(submittedAnswer); //Normalizes text
         List<Answer> acceptedAnswers = answerRepository.findByQuestion_Id(currentQuestion.getId()); //Gets all accepted answers for that question
 
-        boolean correct = !normalizedPlayerAnswer.isEmpty() && acceptedAnswers.stream()//Checks if answer is correct
-                .map(Answer::getAnswerText) //Gets answer from answer object
-                .map(answerValidationService::normalizeAnswer) //Normalizes every accept answer
-                .anyMatch(normalizedPlayerAnswer::equals); //Checks if there is a right answer as the user has answered
+        Optional<Answer> correctAnswer = acceptedAnswers.stream()
+                .filter(answer -> !normalizedPlayerAnswer.isEmpty())
+                .filter(answer -> answerValidationService.normalizeAnswer(answer.getAnswerText())
+                        .equals(normalizedPlayerAnswer))
+                .findFirst(); //Checks if there is a right answer as the user has answered
 
-        gamePlayer.setSubmittedAnswer(submittedAnswer); //What user answered
-        gamePlayer.setAnsweredCorrectly(correct); //If answer is correct
-        gamePlayerRepository.save(gamePlayer); //Saves changes in database
+        boolean correct = correctAnswer.isPresent();
+
+        gamePlayer.setSubmittedAnswer(submittedAnswer);
+        gamePlayer.setAnsweredCorrectly(correct);
+
+        if (correct) { //Checks if answer is correct
+            Answer matchedAnswer = correctAnswer.get();
+
+            int points = rarityService.calculateScore(
+                    matchedAnswer.getPopularityIndex() //Get popularity index
+            );
+
+            gamePlayer.setScore(gamePlayer.getScore() + points); //We set score to player
+        }
+
+        gamePlayerRepository.save(gamePlayer);
 
         if (correct) {
             return new GameAnswerResult(true, "Correct answer.");
