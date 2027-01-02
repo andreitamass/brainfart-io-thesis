@@ -80,36 +80,18 @@ class GameControllerTests {
     }
 
     @Test
-    void getGameResultsReturnsParticipationAndScoreAndPassesGameIdToService() throws Exception { //Test to get match result, and that gameservice returns list with players
+    void getGameResultsReturnsLeaderboardAndPassesGameIdToService() throws Exception {
         Long gameId = 42L;
-        Game game = new Game();
-        game.setId(gameId);
-        game.setCurrentQuestionNumber(1);
-        game.setTotalQuestions(1);
-        game.setStatus("ACTIVE");
-        game.setQuestionStartedAt(LocalDateTime.now());
-        game.setQuestions(List.of(createQuestion("Name a capital city")));
 
-        Player player = new Player();
-        player.setId(15L);
-        player.setNickname("Alex");
+        LeaderboardEntry leaderboardEntry = new LeaderboardEntry("Anna", 900);
 
-        GamePlayer gamePlayer = new GamePlayer();
-        gamePlayer.setId(23L);
-        gamePlayer.setGame(game);
-        gamePlayer.setPlayer(player);
-        gamePlayer.setScore(125);
-        gamePlayer.setStatus("ACTIVE");
-        when(gameService.getGameScore(gameId)).thenReturn(List.of(gamePlayer));
+        when(gameService.getGameScore(gameId))
+                .thenReturn(List.of(leaderboardEntry));
 
         mockMvc.perform(get("/api/game/{gameId}/results", gameId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(23))
-                .andExpect(jsonPath("$[0].score").value(125))
-                .andExpect(jsonPath("$[0].status").value("ACTIVE"))
-                .andExpect(jsonPath("$[0].game.id").value(gameId))
-                .andExpect(jsonPath("$[0].player.id").value(15))
-                .andExpect(jsonPath("$[0].player.nickname").value("Alex"));
+                .andExpect(jsonPath("$[0].nickname").value("Anna"))
+                .andExpect(jsonPath("$[0].score").value(900));
 
         verify(gameService).getGameScore(gameId);
     }

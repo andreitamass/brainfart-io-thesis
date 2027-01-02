@@ -200,11 +200,26 @@ public class GameServiceTests {
         GamePlayer firstPlayer = new GamePlayer();
         firstPlayer.setScore(300);
 
+        Player player1 = new Player();
+        player1.setNickname("Anna");
+
+        firstPlayer.setPlayer(player1);
+
         GamePlayer secondPlayer = new GamePlayer();
         secondPlayer.setScore(900);
 
+        Player player2 = new Player();
+        player2.setNickname("Erik");
+
+        secondPlayer.setPlayer(player2);
+
         GamePlayer thirdPlayer = new GamePlayer();
         thirdPlayer.setScore(500);
+
+        Player player3 = new Player();
+        player3.setNickname("Lisa");
+
+        thirdPlayer.setPlayer(player3);
 
         List<GamePlayer> gamePlayers = new ArrayList<>(
                 List.of(firstPlayer, secondPlayer, thirdPlayer)
@@ -213,11 +228,15 @@ public class GameServiceTests {
         when(gamePlayerRepository.findByGame_Id(gameId))
                 .thenReturn(gamePlayers);
 
-        List<GamePlayer> result = gameService.getGameScore(gameId);
+        List<LeaderboardEntry> result = gameService.getGameScore(gameId);
 
         assertEquals(900, result.get(0).getScore());
         assertEquals(500, result.get(1).getScore());
         assertEquals(300, result.get(2).getScore());
+
+        assertEquals("Erik", result.get(0).getNickname());
+        assertEquals("Lisa", result.get(1).getNickname());
+        assertEquals("Anna", result.get(2).getNickname());
 
         verify(gamePlayerRepository).findByGame_Id(gameId);
     }
