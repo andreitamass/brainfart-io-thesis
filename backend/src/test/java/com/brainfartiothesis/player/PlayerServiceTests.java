@@ -2,6 +2,7 @@ package com.brainfartiothesis.player;
 
 import com.brainfartiothesis.room.Room;
 import com.brainfartiothesis.room.RoomRepository;
+import com.brainfartiothesis.room.RoomWebSocketService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,9 @@ public class PlayerServiceTests {
 
     @Mock
     private PlayerRepository playerRepository;
+
+    @Mock
+    private RoomWebSocketService roomWebSocketService;
 
     @Mock
     private RoomRepository roomRepository;
@@ -61,6 +65,9 @@ public class PlayerServiceTests {
         PlayerRequest request = createRequest("Sam", "ROOM12");
         when(roomRepository.findByRoomCode("ROOM12")).thenReturn(Optional.of(room));
         when(playerRepository.findByRoom_RoomCode("ROOM12")).thenReturn(List.of());
+
+        when(playerRepository.save(any(Player.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         playerService.joinRoom(request);
 
@@ -103,6 +110,9 @@ public class PlayerServiceTests {
 
         when(roomRepository.findByRoomCode("ABC123")).thenReturn(Optional.of(room));
         when(playerRepository.findByRoom_RoomCode("ABC123")).thenReturn(createExistingPlayers(7));
+
+        when(playerRepository.save(any(Player.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         playerService.joinRoom(request);
 

@@ -1,16 +1,11 @@
 package com.brainfartiothesis.room;
 
-import com.brainfartiothesis.config.WebSocketConfig;
+import com.brainfartiothesis.BrainfartIoThesisApplication;
 import com.brainfartiothesis.player.PlayerJoinedMessage;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringBootConfiguration;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
-import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Import;
 import org.springframework.messaging.converter.JacksonJsonMessageConverter;
 import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
@@ -27,7 +22,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(
-        classes = RoomWebSocketIntegrationTest.WebSocketTestApplication.class,
+        classes = BrainfartIoThesisApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
 @ActiveProfiles("test")
@@ -81,14 +76,5 @@ class RoomWebSocketIntegrationTest {
             }
             stompClient.stop();
         }
-    }
-
-    @SpringBootConfiguration
-    @EnableAutoConfiguration(exclude = {
-            DataSourceAutoConfiguration.class,
-            HibernateJpaAutoConfiguration.class
-    })
-    @Import({WebSocketConfig.class, RoomWebSocketService.class})
-    static class WebSocketTestApplication {
     }
 }
