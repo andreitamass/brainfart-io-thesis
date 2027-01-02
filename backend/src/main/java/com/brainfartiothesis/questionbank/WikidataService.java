@@ -1,5 +1,6 @@
 package com.brainfartiothesis.questionbank;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -14,7 +15,9 @@ public class WikidataService {
     private final RestClient restClient; //Spring class that can send HTTP request and client
 
     public WikidataService() {
-        this.restClient = RestClient.create(); //Creates HTTP client
+        this.restClient = RestClient.builder()
+                .defaultHeader(HttpHeaders.USER_AGENT, "BrainFartIoThesis/0.0.1") //User agent
+                .build(); //Creates an identified HTTP client
     }
 
     public List<String> getEuropeanCountries() { //Method to get countries
@@ -37,9 +40,9 @@ public class WikidataService {
                         .scheme("https")
                         .host("query.wikidata.org")
                         .path("/sparql")
-                        .queryParam("query", sparqlQuery) //SPARQL request
+                        .queryParam("query", "{query}") //SPARQL request as an encoded URI variable
                         .queryParam("format", "json") //Requesting formating to JSON
-                        .build())
+                        .build(sparqlQuery))
                 .accept(MediaType.APPLICATION_JSON)
                 .retrieve()
                 .body(JsonNode.class); //Formating JSON to JsonNode Object
