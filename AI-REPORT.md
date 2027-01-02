@@ -92,3 +92,14 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `checkGameTimersDoesNotProcessGamesWhenThereAreNoActiveGames()` | AI | Behåll. Kontrollerar att inga spel behandlas eller avanceras när repositoryt inte returnerar några aktiva spel. |
 | `sendPlayerJoinedSendsMessageToRoomDestination()` | AI | Behåll. Kontrollerar att `sendPlayerJoined()` skickar rätt `PlayerJoinedMessage` till `/topic/room/{roomCode}`. |
 | `sendPlayerJoinedUsesDifferentDestinationForEachRoomCode()` | AI | Behåll. Kontrollerar att olika rumskoder skickar meddelanden till respektive rumstoppic. |
+| `importEuropeanCountryQuestionCallsServiceAndReturnsImportSummary()` | AI | Behåll. Kontrollerar att import-endpointen anropar QuestionBankService och returnerar importsammanfattningen. |
+| `importEuropeanCountryQuestionSavesQuestionAndAnswersWithRelativeIndexes()` | AI | Behåll. Kontrollerar att frågan och svar med relativa sidvisningsindex sparas och kopplas korrekt. |
+| `importEuropeanCountryQuestionReturnsExistingQuestionWithoutExternalCalls()` | AI | Behåll. Kontrollerar att en befintlig fråga återanvänds utan nya anrop till externa källor eller nya sparningar. |
+| `importEuropeanCountryQuestionDoesNotSaveAnythingWhenNoPageviewDataExists()` | AI | Behåll. Kontrollerar att importen avbryts utan att spara när inga svar har sidvisningsdata. |
+| `getTotalPageviewsUsesEnglishWikipediaAndSumsTheRequestedDailyPeriod()` | AI | Behåll. Kontrollerar att sidvisningsanropet använder engelska Wikipedia och summerar dagliga värden för den begärda perioden. |
+| `getTotalPageviewsReturnsEmptyWhenWikipediaHasNoPageviewData()` | AI | Behåll. Kontrollerar att tom sidvisningsdata hanteras som saknad data utan att skapa ett värde. |
+| `getTotalPageviewsTreatsMissingWikipediaArticleAsUnavailable()` | AI | Behåll. Kontrollerar att en saknad Wikipedia-artikel behandlas som otillgänglig data. |
+| `calculatePopularityIndexFromPageviewsReturns100ForMostViewedAnswer()` | AI | Behåll. Kontrollerar att det mest visade svaret får popularitetsindex 100. |
+| `calculatePopularityIndexFromPageviewsScalesOtherAnswersRelativeToMostViewed()` | AI | Behåll. Kontrollerar att andra svar får ett index proportionellt mot det mest visade svaret. |
+| `calculatePopularityIndexFromPageviewsReturnsZeroWhenAllCountsAreZero()` | AI | Behåll. Kontrollerar att noll sidvisningar ger index 0 när jämförelsegruppen också har noll sidvisningar. |
+| `calculatePopularityIndexFromPageviewsRejectsCountsAboveMaximum()` | AI | Behåll. Kontrollerar att sidvisningar som överstiger jämförelsegruppens maxvärde avvisas. |
