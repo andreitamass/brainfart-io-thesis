@@ -90,3 +90,5 @@ I will also use the instructions in CODEX.md to guide the AI agents work
 | `checkGameTimersDoesNotAdvanceGameWhenQuestionTimeIsNotUp()` | AI | Behåll. Kontrollerar att nästa fråga inte startas innan frågetiden har gått ut. |
 | `checkGameTimersAdvancesOnlyExpiredGamesWhenSeveralAreActive()` | AI | Behåll. Kontrollerar att endast det aktiva spelet vars frågetid gått ut går vidare när flera aktiva spel behandlas. |
 | `checkGameTimersDoesNotProcessGamesWhenThereAreNoActiveGames()` | AI | Behåll. Kontrollerar att inga spel behandlas eller avanceras när repositoryt inte returnerar några aktiva spel. |
+| `sendPlayerJoinedSendsMessageToRoomDestination()` | AI | Behåll. Kontrollerar att `sendPlayerJoined()` skickar rätt `PlayerJoinedMessage` till `/topic/room/{roomCode}`. |
+| `sendPlayerJoinedUsesDifferentDestinationForEachRoomCode()` | AI | Behåll. Kontrollerar att olika rumskoder skickar meddelanden till respektive rumstoppic. |
