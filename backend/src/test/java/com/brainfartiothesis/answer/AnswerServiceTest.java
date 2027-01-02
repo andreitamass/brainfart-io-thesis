@@ -7,6 +7,7 @@ import com.brainfartiothesis.gameplayer.GamePlayerRepository;
 import com.brainfartiothesis.player.Player;
 import com.brainfartiothesis.question.Question;
 import com.brainfartiothesis.question.QuestionRepository;
+import com.brainfartiothesis.rarity.RarityService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -38,6 +39,9 @@ class AnswerServiceTest {
 
     @Mock
     private AnswerRepository answerRepository;
+
+    @Mock
+    private RarityService rarityService;
 
     @Mock
     private QuestionRepository questionRepository;
@@ -106,6 +110,9 @@ class AnswerServiceTest {
         stubActiveGameAndPlayer(context);
         when(answerRepository.findByQuestion_Id(context.question().getId()))
                 .thenReturn(List.of(acceptedAnswer));
+
+        when(rarityService.calculateScore(acceptedAnswer.getPopularityIndex()))
+                .thenReturn(300);
 
         GameAnswerResult result = answerService.submitAnswer(
                 new AnswerRequest("  NEW-YORK!  "), context.game().getId(), context.player().getId());
