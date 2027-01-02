@@ -53,7 +53,12 @@ public class PlayerService {
 
         Player savedPlayer = playerRepository.save(player); //Saves player object in database
 
-        roomWebSocketService.sendPlayerJoined(request.getRoomCode(), savedPlayer); //Sends websocket message
+        PlayerJoinedMessage message = new PlayerJoinedMessage( //Makes new object of PJM
+                savedPlayer.getId(), //Gets player id
+                savedPlayer.getNickname() //Gets nickname
+        );
+
+        roomWebSocketService.sendPlayerJoined(request.getRoomCode(), message); //Sends websocket message
 
         return savedPlayer; //Returns the saved player
 
